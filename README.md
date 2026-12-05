@@ -38,6 +38,7 @@ Edit `site.config.json`:
 | `icoRegistration` | ICO registration number once the fee is paid. Optional. |
 | `linkedinUrl` | Company LinkedIn page, full `https://` address. Used in every footer and the home page's structured data (`sameAs`). |
 | `instagramUrl` | Instagram profile, full `https://` address. Same places as LinkedIn. |
+| `publicPhone` / `publicPhoneIntl` | Business mobile as shown (`07944 329668`) and in international form (`+44 7944 329668`). Shown in every footer, 08 Contact and the privacy notice, as a `tel:` link; the international form goes in the home page's structured data. The build stops if the two don't match. |
 
 The production build (branch `main`) **stops** while `legalName` or `address` is empty, so the site can't go live without them. Preview builds show a ⚠ warning in the footer instead.
 

@@ -19,6 +19,14 @@ if (badSocial.length) {
   console.error(`\n${prod ? "✖" : "⚠"} site.config.json: ${badSocial.join(", ")} must be a full https:// address.${prod ? " Production build stopped." : ""}\n`);
   if (prod) process.exit(1);
 }
+// business mobile (footer, 08 Contact, privacy notice, JSON-LD telephone): a UK number, shown and international forms must agree
+{
+  const shown = String(c.publicPhone || "").replace(/\s+/g, ""), intl = String(c.publicPhoneIntl || "").replace(/\s+/g, "");
+  if (!/^0\d{10}$/.test(shown) || intl !== "+44" + shown.slice(1)) {
+    console.error(`\n✖ site.config.json: publicPhone ("${c.publicPhone || ""}") and publicPhoneIntl ("${c.publicPhoneIntl || ""}") must be the same UK number, e.g. "07944 329668" and "+44 7944 329668".\n`);
+    process.exit(1);
+  }
+}
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const name = c.legalName || "⚠ COMPANY NAME MISSING";
 const addr = c.address || "⚠ ADDRESS MISSING";
@@ -30,6 +38,9 @@ if (c.vatNumber) legal += ` VAT number ${c.vatNumber}.`;
 const vals = {
   SITE_URL: c.siteUrl.replace(/\/$/, ""),
   PUBLIC_EMAIL: c.publicEmail,
+  PUBLIC_PHONE: c.publicPhone,
+  PUBLIC_PHONE_INTL: c.publicPhoneIntl,
+  PUBLIC_PHONE_TEL: String(c.publicPhoneIntl || "").replace(/\s+/g, ""), // tel:+447944329668
   CLIENTS_URL: c.clientsUrl,
   LINKEDIN_URL: c.linkedinUrl || "",
   INSTAGRAM_URL: c.instagramUrl || "",

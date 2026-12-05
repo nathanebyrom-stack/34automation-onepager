@@ -511,6 +511,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .enq .note a{color:var(--silver)}
 .ft .co{grid-column:1/-1;font-size:12.5px;line-height:1.6;color:var(--steel);max-width:80ch}
 .ft .co a{color:var(--silver)}
+a.tel{white-space:nowrap} /* the business mobile never splits across two lines (footer, privacy, 08 Contact) */
 /* simple inner pages (privacy, client area, 404) */
 .page{padding-block:clamp(56px,8vw,112px)}
 .page .wrap{max-width:860px}
