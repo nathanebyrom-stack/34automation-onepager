@@ -160,6 +160,9 @@ p{margin:0}
 .film .stage .call{position:absolute;left:0;right:0;top:calc(50% + 2.08*clamp(21px,4.6vw,64px) + clamp(22px,3.4vh,40px));margin:0 auto;padding:0 var(--gr) 0 var(--gl);text-align:center;opacity:0;pointer-events:none;will-change:opacity,transform;transform:translateY(22px)}
 .film .stage .call::before{content:"";position:absolute;z-index:-1;inset:-34px 0;pointer-events:none;background:radial-gradient(ellipse min(46%,420px) 50% at 50% 50%,rgba(var(--shade),.86) 0,rgba(var(--shade),.7) 55%,rgba(var(--shade),0) 100%)} /* a soft dark pool, like the statement's, so the call reads over the bright parts of the film */
 .film .stage .call:focus-within{opacity:1!important;transform:none!important;pointer-events:auto!important} /* a keyboard reader who tabs to it always sees it */
+/* without the film (no JS, data saver) on a short screen, under 600px tall (an iPhone SE, a phone on its side), the headline, buttons and call line don't fit one pinned screen:
+   the stage grows to fit them and scrolls with the page, as it does for reduced motion, so nothing runs under the header (Quinn, 5 Dec 2026) */
+@media (max-height:599px){html:not(.film) .hero{height:auto}html:not(.film) .stage{position:relative;height:auto;min-height:100vh;min-height:100svh}}
 @media (max-width:600px){.stage .call{--lh:clamp(19px,5.2vw,26px);margin-top:-26px;padding-bottom:24px}html:not(.film) .stage .call>span:first-child{display:inline}html:not(.film) .stage .call .num{margin:0}.film .stage .call::before{inset:-40px -40%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(var(--shade),.93) 0,rgba(var(--shade),.88) 55%,rgba(var(--shade),0) 100%)}} /* phones: the line runs nearly edge to edge, so the pool is wider and deeper */
 .tblock .fr{font-variant-numeric:tabular-nums;color:var(--gold)}
 .hero .copy{display:flex;flex-direction:column;align-items:flex-start;gap:22px;max-width:980px;min-width:0}
