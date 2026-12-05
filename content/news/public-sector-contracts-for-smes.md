@@ -1,7 +1,7 @@
 ---
 title: "Public sector contracts for SMEs: what's changed"
 date: 2026-12-07
-author: "34 Scott (news editor)"
+author: "34 Scott Calder"
 summary: "Departments now have targets for spending with small firms, and defence money mostly reaches SMEs through the supply chain. What it means for engineering firms, and where to start."
 image: public-sector-contracts-cover.webp
 imageAlt: A micrometer on a dark surface, its jaws closed on a stepped, turned shaft, in warm light from one side.
