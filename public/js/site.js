@@ -182,8 +182,13 @@
     var sheets=new Array(SHEETS),loaded=0,fw=0,fh=0,ctx=cv.getContext('2d',{alpha:false});
     var copy=document.getElementById('heroCopy'),bar=document.getElementById('scrubBar'),no=document.getElementById('frameNo');
     var mid=document.getElementById('heroMid'),midLines=mid?[].slice.call(mid.children):[];
+    var call=document.getElementById('heroCall'),callOn=0; // the call line at the landing spot (5 Dec 2026)
     var target=0,shown=-1,cur=0,raf=false,W=0,H=0,dpr=1;
-    function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);shown=-1;draw();}
+    function place(){ // the call line hangs under the statement's last line wherever that line wraps to (the CSS has a close estimate for before this runs)
+      var last=midLines[midLines.length-1];if(!call||!last||!last.offsetHeight)return;
+      call.style.top=(last.offsetTop+last.offsetHeight+Math.min(Math.max(innerHeight*.034,22),40))+'px';
+    }
+    function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);shown=-1;place();draw();}
     function draw(){
       var f=Math.round(cur);if(f===shown)return;
       var s=Math.floor(f/PER),img=sheets[s];
@@ -206,10 +211,15 @@
       target=p*(N-1);
       if(bar)bar.style.transform='scaleX('+p+')';
       if(copy){var k=Math.min(Math.max((p-.28)/.10,0),1);copy.style.opacity=1-k;copy.style.transform='translateY('+(k*24)+'px)';}
-      if(mid){ // the statement: lines arrive at 38%, 44% and 50% of the scroll, after the headline has cleared, then hold (every beat is a share of the scroll, so they all scale with it: the film's scroll was doubled, then sped up 30%, on 11 Nov, then cut 40% on 13 Nov), and leave together at 88%
-        var out=1-Math.min(Math.max((p-.88)/.06,0),1),vis=Math.min(Math.max((p-.36)/.07,0),1)*out;
+      var out=1-Math.min(Math.max((p-.88)/.06,0),1);
+      if(mid){ // the statement: lines arrive at 38%, 44% and 50% of the scroll, after the headline has cleared, then hold (every beat is a share of the scroll, so they all scale with it: the film's scroll was doubled, then sped up 30%, on 11 Nov, cut 40% on 13 Nov, then 25% on 5 Dec), and leave together at 88%
+        var vis=Math.min(Math.max((p-.36)/.07,0),1)*out;
         mid.style.opacity=vis.toFixed(3);
         midLines.forEach(function(el,i){var a=Math.min(Math.max((p-(.38+i*.06))/.07,0),1);el.style.opacity=(a*out).toFixed(3);el.style.transform='translateY('+((1-a)*22).toFixed(1)+'px)';});
+      }
+      if(call){ // the call line: a fourth beat at 56%, held with the statement and gone with it; it only takes taps while it can be seen
+        var ca=Math.min(Math.max((p-.56)/.07,0),1);callOn=ca*out;
+        call.style.opacity=callOn.toFixed(3);call.style.transform='translateY('+((1-ca)*22).toFixed(1)+'px)';call.style.pointerEvents=callOn>.5?'auto':'none';
       }
       if(!raf){raf=true;requestAnimationFrame(tick);}
     }
@@ -221,7 +231,14 @@
       img.onload=function(){sheets[s]=img;if(!fw){fw=img.width/COLS;fh=img.height/COLS;size();stage.classList.add('live');}shown=-1;draw();if(++loaded<SHEETS)next();};
       img.onerror=next;img.src=dir+String(s).padStart(2,'0')+'.webp';
     })();
-    addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',size);onScroll();
+    // a keyboard reader who tabs to the call line while it is out of sight is taken to the landing spot, where it is shown (a tap on it, already in sight, moves nothing)
+    if(call)call.addEventListener('focusin',function(){
+      if(callOn>.5)return;
+      var span=hero.offsetHeight-stage.clientHeight,y=hero.getBoundingClientRect().top+scrollY+span*.72;
+      if(window.__pace&&window.__pace.scrollTo)window.__pace.scrollTo(y,{immediate:true,force:true});else window.scrollTo(0,y);
+    });
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
+    addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',size);place();onScroll();
   })();
 
   // why us: a second film. 192 frames of a drill spinning in the spindle under the one gold work light: coolant flooding the cut into suds, mist and smoke lifting through the beam, swarf drifting. Packed 16 to a sheet; scroll picks the frame.
