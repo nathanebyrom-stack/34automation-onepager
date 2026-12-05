@@ -518,6 +518,7 @@ a.tel{white-space:nowrap} /* the business mobile never splits across two lines (
 .page .h2{margin:14px 0 22px}
 .prose{display:flex;flex-direction:column;gap:14px;color:var(--steel)}
 .prose h2,.prose h3{margin-top:22px}
+.prose [id]{scroll-margin-top:96px} /* in-page links (#prospects, #who-we-are) land below the fixed header, not under it */
 .prose ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .prose a{color:var(--silver)}
 .prose b{color:var(--silver);font-weight:500}
