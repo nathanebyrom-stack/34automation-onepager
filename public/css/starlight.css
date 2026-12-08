@@ -75,8 +75,8 @@
 .starlight .pill,.starlight .pill.build{color:var(--gold);border-color:rgba(var(--gold-rgb),.6)}
 .starlight .pill i,.starlight .pill.build i{background:var(--gold)}
 .starlight .pill{justify-self:start}
-.starlight .pill.live{background:var(--gold);color:#0A0B1E;border-color:var(--gold)}
-.starlight .pill.live i{background:#0A0B1E;box-shadow:none;animation:sl-live 1.8s ease-in-out infinite}
+.starlight .pill.live{background:none;color:var(--live);border-color:rgba(var(--live-rgb),.55)}
+.starlight .pill.live i{background:var(--live)}
 @keyframes sl-live{50%{transform:scale(.55);opacity:.5}}
 .starlight .row2 .h3{color:var(--gold)}
 .starlight .row2 .lbl{color:var(--gold)}
