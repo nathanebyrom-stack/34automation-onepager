@@ -332,8 +332,12 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .row2 a.site:hover{border-color:var(--gold)}
 .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--edge);color:var(--steel);white-space:nowrap}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--steel)}
-.pill.live{color:var(--gold);border-color:rgba(var(--gold-rgb),.5)}
-.pill.live i{background:var(--gold);box-shadow:0 0 10px rgba(var(--gold-rgb),.8)}
+.pill.live{--live:#2BD46B;--live-rgb:43,212,107;color:var(--live);border-color:rgba(var(--live-rgb),.55)}
+.pill.live i{background:var(--live);box-shadow:0 0 0 0 rgba(var(--live-rgb),.7);animation:live-dot 1.6s ease-in-out infinite}
+@keyframes live-dot{0%{opacity:1;box-shadow:0 0 0 0 rgba(var(--live-rgb),.7)}50%{opacity:.35}70%{box-shadow:0 0 0 7px rgba(var(--live-rgb),0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(var(--live-rgb),0)}}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .pill.live{--live:#15803D;--live-rgb:21,128,61}}
+:root[data-theme="light"] .pill.live{--live:#15803D;--live-rgb:21,128,61}
+@media (prefers-reduced-motion:reduce){.pill.live i{animation:none;box-shadow:0 0 8px rgba(var(--live-rgb),.8)}}
 .pill.build{color:var(--silver)}
 .pill.build i{background:var(--silver)}
 .work .note{margin-top:22px;color:var(--steel);font-size:14px}
