@@ -674,6 +674,39 @@ a.tel{white-space:nowrap} /* the business mobile never splits across two lines (
 .ncard .ncov{display:block;width:calc(100% + 44px);max-width:none;margin:0 -22px 6px;aspect-ratio:16/9;height:auto;object-fit:cover;border-bottom:1px solid var(--edge)}
 .post .pcov{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;margin:0 0 32px;border:1px solid var(--edge)}
 .post .h2{font-size:clamp(24px,6.4vw,48px);overflow-wrap:break-word;hyphens:auto}
+/* News archive (5 Dec 2026, scripts/news.mjs): on /news/ the newest post leads as one wide card (cover left on desktop, on top on
+   phones), and every older post is a compact row in the Archive below it, newest first. Colours are the theme tokens, so Night,
+   Day and Starlight all follow. Post pages: "News / Archive" breadcrumb on older posts. */
+.ncard.lead{margin-top:clamp(28px,4vw,48px)}
+.ncard.lead .lt{display:flex;flex-direction:column;gap:12px;flex:1}
+.ncard.lead .h3{font-size:clamp(20px,2.4vw,28px)}
+@media (min-width:761px){
+  .ncard.lead{padding:30px 30px 32px}
+  .ncard.lead.has-img{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);padding:0}
+  .ncard.lead .ncov{width:100%;height:100%;min-height:100%;margin:0;border-bottom:0;border-right:1px solid var(--edge)}
+  .ncard.lead.has-img .lt{justify-content:center;padding:28px 28px 30px}
+}
+.narch-s{margin-top:clamp(48px,7vw,88px)}
+.narch-s>.kick{margin:0 0 20px}
+.narch{list-style:none;margin:0;padding:0;border-top:1px solid var(--edge)}
+.nrow{position:relative;display:grid;grid-template-columns:10.5em minmax(0,1fr);grid-template-areas:"d t";column-gap:clamp(16px,2.4vw,28px);align-items:start;padding:20px 0;border-bottom:1px solid var(--edge)}
+.nrow.has-img{grid-template-columns:10.5em minmax(0,1fr) 144px;grid-template-areas:"d t i"}
+.nrow>.lbl{grid-area:d;padding-top:4px}
+.nrow .nt{grid-area:t;display:flex;flex-direction:column;gap:6px;min-width:0}
+.nrow .h3{margin:0;font-size:clamp(16px,1.7vw,19px)}
+.nrow .h3 a{color:var(--silver);text-decoration:none;transition:color .2s}
+.nrow .h3 a::after{content:"";position:absolute;inset:0} /* the whole row is the link */
+.nrow:hover .h3 a,.nrow:focus-within .h3 a{color:var(--gold)}
+.nrow p{margin:0;color:var(--steel);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden}
+.nrow .nth{grid-area:i;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--edge)}
+@media (max-width:640px){
+  .nrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"d" "t";row-gap:8px}
+  .nrow.has-img{grid-template-columns:minmax(0,1fr) 96px;grid-template-areas:"d i" "t i"}
+  .nrow>.lbl{padding-top:0}
+  .nrow p{-webkit-line-clamp:2;line-clamp:2}
+}
+.news .crumb b{font-family:var(--f-mono);font-size:11px;color:var(--gold);font-weight:400;margin:0 4px}
+.news .crumb a.ar::before{content:none}
 
 /* Header tabs (Nathan, 26 Nov 2026): gold and silver in turn, after the logo's gold 34 and silver AUTOMATION.
    Mood is the last tab: a drop-down holding the Night / Day / Starlight switch. js/site.js closes it after a pick, a click outside or Escape.
