@@ -455,3 +455,12 @@
   card.addEventListener('mouseleave',function(){hover=false;run();});
   document.addEventListener('visibilitychange',function(){document.hidden?stop():run();});
 })();
+
+// WhatsApp button (9 Dec 2026): steps aside while it would sit over the enquiry form, a phone link or the footer contact line, so it never covers them.
+(function(){
+  var wa=document.getElementById('wa'); if(!wa)return;
+  var keep=[].slice.call(document.querySelectorAll('#enq,#enqMsg,a.tel,.ft .co,.ft .soc')),q=false;
+  function hit(){q=false;var r=wa.getBoundingClientRect(),m=12;wa.classList.toggle('off',keep.some(function(e){var b=e.getBoundingClientRect();return b.width&&b.left<r.right+m&&b.right>r.left-m&&b.top<r.bottom+m&&b.bottom>r.top-m;}));}
+  function ask(){if(!q){q=true;requestAnimationFrame(hit);}}
+  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);ask();
+})();
