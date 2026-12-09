@@ -122,7 +122,7 @@ export function listPage(posts, site) {
     <p class="lede">Articles for UK engineering firms on websites, marketing and winning more of the right work. A new one every week.</p>
     ${posts.length ? lead(posts[0]) : `<div class="empty"><span class="lbl">First post</span><p>The first article is on its way. Check back soon.</p></div>`}${posts.length > 1 ? `
     <section class="narch-s" id="archive" aria-labelledby="archive-h">
-      <h2 class="kick" id="archive-h"><i>N</i><span>Archive</span></h2>
+      <h2 class="kick" id="archive-h"><span>Archive</span></h2>
       <ol class="narch">${posts.slice(1).map(archiveRow).join("")}</ol>
     </section>` : ""}`;
   const ld = { "@context": "https://schema.org", "@type": "Blog", name: "34 Automation News", url: `${site}/news/`, publisher: { "@type": "Organization", name: "34 Automation", url: `${site}/` },
