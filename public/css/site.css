@@ -131,8 +131,8 @@ p{margin:0}
 
 /* hero: a scroll stage. The section is tall; the picture stays pinned while the scroll position picks the frame. */
 .hero{position:relative;margin-top:-72px;height:760vh;isolation:isolate} /* long on purpose: the film, then the statement holds for three screens */
-/* the film plays over a longer distance (11 Nov: doubled, then scrub sped up 30%; 13 Nov: 40% shorter): 609vh of scroll (was 1015vh). Only when the film actually runs (class set in the head, so no shift); data saver and no-JS keep 760vh */
-.film .hero{height:709vh}
+/* the film plays over a longer distance (11 Nov: doubled, then scrub sped up 30%; 13 Nov: 40% shorter; 10 Dec: 35% shorter): 396vh of scroll (was 609vh). Only when the film actually runs (class set in the head, so no shift); data saver and no-JS keep 760vh */
+.film .hero{height:496vh}
 .stage{color:var(--silver);position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;background:var(--graphite)}
 .stage .poster,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
 .stage canvas{opacity:0;transition:opacity .6s var(--ease)}
@@ -156,7 +156,7 @@ p{margin:0}
 .tblock span{padding:8px 12px;border-bottom:1px solid rgba(var(--line),.18)}
 .tblock span:nth-child(odd){color:var(--steel);text-transform:uppercase;letter-spacing:.12em;font-size:10px;border-right:1px solid rgba(var(--line),.18)}
 .tblock span:nth-last-child(-n+2){border-bottom:0}
-@media (max-width:820px){.hero{height:640vh}.film .hero{height:598vh}.stage .wrap{grid-template-columns:1fr;padding-top:120px;padding-bottom:44px}.tblock{display:none}}
+@media (max-width:820px){.hero{height:640vh}.film .hero{height:424vh}.stage .wrap{grid-template-columns:1fr;padding-top:120px;padding-bottom:44px}.tblock{display:none}}
 /* short laptop windows: the headline scales with height as well as width, so the copy never climbs under the header */
 @media (min-width:821px) and (max-height:860px){.hero h1{font-size:clamp(34px,min(6.6vw,9.5vh),100px)}.stage .wrap{padding-top:96px;padding-bottom:40px}.hero .copy{gap:16px}}
 
@@ -290,7 +290,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
    Scroll picks the frame; the copy cross-fades at each pass. The pin stays at night in both themes, like the hero. */
 .why.scrub{padding-block:0}
 .why.scrub .tex{display:none}
-.why.scrub .track{height:606vh} /* 11 Nov: doubled, then scrub sped up 30%; 13 Nov: 40% shorter: 506vh of scroll (was 843vh) */
+.why.scrub .track{height:429vh} /* 11 Nov: doubled, then scrub sped up 30%; 13 Nov: 40% shorter; 10 Dec: 35% shorter: 329vh of scroll (was 506vh) */
 .why.scrub .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--graphite);color:var(--silver);isolation:isolate}
 .why.scrub .poster,.why.scrub canvas{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .why.scrub canvas{opacity:0;transition:opacity .6s var(--ease)}
@@ -694,3 +694,12 @@ a.tel{white-space:nowrap} /* the business mobile never splits across two lines (
 @media (min-width:821px) and (max-width:1180px){.mood>summary{font-size:11px;letter-spacing:.1em;padding:10px 0}}
 @media (max-width:600px){.mood>summary{font-size:clamp(10px,2.6vw,12px);letter-spacing:.06em;padding:9px 0;gap:6px}}
 @media (max-width:374px){.mood>summary{letter-spacing:.04em}}
+
+/* the rider (Nathan, 10 Dec): a silver italic 34automation sits on each gold scroll bar, just ahead of the gold, and the gold pushes it along as it fills, so the reader
+   sees at once that scrolling moves things. The spacer grows with the scroll (--p, set by the script that fills the bar) and shrinks once the word reaches the far end.
+   Always the night silver: every one of these bars sits on a dark scene, in Day too. */
+.bar .ride{position:absolute;left:0;right:0;bottom:100%;display:flex;padding-bottom:7px;pointer-events:none;line-height:1}
+.bar .ride::before{content:"";flex:0 1 calc(var(--p,0) * 100%)}
+.bar .ride b{flex:none;padding-left:6px;font-family:var(--f-disp);font-style:italic;font-weight:600;font-stretch:112%;font-size:13px;letter-spacing:.03em;color:#D4D8DD;text-shadow:0 1px 10px rgba(14,15,17,.8)}
+.stage .bar .ride{padding-right:var(--gr)}
+html:not(.film) .stage .bar .ride{display:none} /* no film, nothing to push */
