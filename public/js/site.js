@@ -37,7 +37,7 @@
   // scroll pace (Nathan, 11 Nov; 13 Nov): the page scrolls at 108% of the browser's speed (wheel, trackpad and touch; was 50%, sped up 30% to 65% on 11 Nov,
   // then scroll length cut 40% on 13 Nov, so 0.65 / 0.6),
   // except inside the two scroll films (hero, why us), which keep their full speed. No pauses at section tops (removed 11 Nov: it felt clunky).
-  // Lenis (js/lenis.min.js) does the smoothing. Off for reduced motion; nav links, keyboard and the scrollbar still go straight there.
+  // Lenis (js/lenis.min.js) does the smoothing (10 Dec: glide softened, lerp .09 to .07, so the whole page eases more). Off for reduced motion; nav links, keyboard and the scrollbar still go straight there.
   (function(){
     if(still||typeof Lenis!=='function')return;
     var PACE=1.08; // share of normal scroll speed outside the films (above 1: a little faster than the browser's own)
@@ -57,7 +57,7 @@
       if(!inFilm(dy>0?lenis.targetScroll:lenis.targetScroll-1)){e.deltaY=dy*PACE;e.deltaX*=PACE;} // Lenis reads the deltas after this returns
       return true;
     }
-    lenis=new Lenis({syncTouch:true,lerp:.09,anchors:true,autoRaf:true,virtualScroll:pace});
+    lenis=new Lenis({syncTouch:true,lerp:.07,anchors:true,autoRaf:true,virtualScroll:pace});
     window.__pace=lenis; // handle for testing
   })();
   // the contact address for the email fallbacks. Kept here, not read from the page, because Cloudflare's email obfuscation rewrites addresses in the live HTML.
@@ -209,7 +209,7 @@
     function onScroll(){
       var span=hero.offsetHeight-stage.clientHeight,y=Math.min(Math.max(-hero.getBoundingClientRect().top,0),span),p=span>0?y/span:0;
       target=p*(N-1);
-      if(bar)bar.style.transform='scaleX('+p+')';
+      if(bar){bar.style.transform='scaleX('+p+')';bar.parentNode.style.setProperty('--p',p.toFixed(4));} // --p pushes the silver 34automation along
       if(copy){var k=Math.min(Math.max((p-.28)/.10,0),1);copy.style.opacity=1-k;copy.style.transform='translateY('+(k*24)+'px)';}
       var out=1-Math.min(Math.max((p-.88)/.06,0),1);
       if(mid){ // the statement: lines arrive at 38%, 44% and 50% of the scroll, after the headline has cleared, then hold (every beat is a share of the scroll, so they all scale with it: the film's scroll was doubled, then sped up 30%, on 11 Nov, cut 40% on 13 Nov, then 25% on 5 Dec), and leave together at 88%
@@ -274,7 +274,7 @@
       drawFrame();
       var t=p*(txts.length-1);
       txts.forEach(function(el,k){var d=t-k,a=clamp(1-(Math.abs(d)-.24)/.22);el.style.opacity=a.toFixed(3);el.style.visibility=a>.01?'visible':'hidden';el.style.transform='translateY('+(-d*30).toFixed(1)+'px)';});
-      if(bar)bar.style.transform='scaleX('+p.toFixed(4)+')';
+      if(bar){bar.style.transform='scaleX('+p.toFixed(4)+')';bar.parentNode.style.setProperty('--p',p.toFixed(4));}
       var idx=Math.round(t);ops.forEach(function(s,i){s.classList.toggle('on',i===idx);});
     }
     function reset(){txts.forEach(function(el){el.style.opacity='';el.style.visibility='';el.style.transform='';});}
