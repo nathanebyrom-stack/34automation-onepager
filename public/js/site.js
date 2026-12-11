@@ -181,7 +181,7 @@
     var dir='video/sheets/'+(small?'m':'d')+'/';
     var sheets=new Array(SHEETS),loaded=0,fw=0,fh=0,ctx=cv.getContext('2d',{alpha:false});
     var copy=document.getElementById('heroCopy'),bar=document.getElementById('scrubBar'),no=document.getElementById('frameNo');
-    var mid=document.getElementById('heroMid'),midLines=mid?[].slice.call(mid.children):[];
+    var mid=document.getElementById('heroMid'),midLines=mid?[].slice.call(mid.querySelectorAll('span')):[],num=document.getElementById('heroNum');
     var target=0,shown=-1,cur=0,raf=false,W=0,H=0,dpr=1;
     function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);shown=-1;draw();}
     function draw(){
@@ -210,6 +210,10 @@
         var out=1-Math.min(Math.max((p-.88)/.06,0),1),vis=Math.min(Math.max((p-.36)/.07,0),1)*out;
         mid.style.opacity=vis.toFixed(3);
         midLines.forEach(function(el,i){var a=Math.min(Math.max((p-(.38+i*.06))/.07,0),1);el.style.opacity=(a*out).toFixed(3);el.style.transform='translateY('+((1-a)*22).toFixed(1)+'px)';});
+        if(num){ // the business mobile slides in from the right between 54% and 68% of the scroll (eased to a stop), holds centred under the statement, and leaves with it at 88%
+          var n=Math.min(Math.max((p-.54)/.14,0),1),e=1-Math.pow(1-n,3),o=Math.min(n*2,1)*out;
+          num.style.opacity=o.toFixed(3);num.style.visibility=o>.01?'visible':'hidden';num.style.transform='translateX('+((1-e)*60).toFixed(2)+'vw)';
+        }
       }
       if(!raf){raf=true;requestAnimationFrame(tick);}
     }
