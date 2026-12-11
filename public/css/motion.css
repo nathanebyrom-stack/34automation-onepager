@@ -75,12 +75,12 @@
 .v-lead g.vd line.e{stroke:rgba(var(--gold-rgb),.5)}
 .v-lead g.vd line.m{stroke:var(--gold);stroke-width:1.25}
 .v-lead polygon{fill:var(--gold)}
-.motion.scrub .v-bom{position:absolute;right:max(var(--gr),calc((100% - var(--max))/2 + 16px));bottom:76px;width:min(372px,27vw);z-index:2;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.motion.scrub .v-bom{position:absolute;right:max(var(--gr),calc((100% - var(--max))/2 + 16px));bottom:104px;width:min(372px,27vw);z-index:2;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
 .motion.scrub .pin.ex .v-bom{opacity:1;transform:none}
 .motion.scrub .v-bom tbody tr{opacity:.24;transition:opacity .35s var(--ease)} /* every line is there, faint, and lights as its part comes off */
 .motion.scrub .v-bom tbody tr.on{opacity:1}
 .motion.scrub .v-bom td:nth-child(2){white-space:normal} /* the panel is 27vw wide: under about 1330px a long part name takes two lines */
-.motion.scrub .v-cap{position:absolute;left:var(--gl);right:var(--gr);bottom:62px;margin:0;text-align:center;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--silver);min-height:1.5em;z-index:2}
+.motion.scrub .v-cap{position:absolute;left:var(--gl);right:var(--gr);bottom:100px;margin:0;text-align:center;font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--silver);min-height:1.5em;z-index:2}
 .motion.scrub .v-rail{position:absolute;left:max(var(--gl),calc((100% - var(--max))/2 + 16px));right:max(var(--gr),calc((100% - var(--max))/2 + 16px));bottom:22px;display:grid;gap:10px;z-index:2}
 .v-rail .bar{position:relative;height:2px;background:rgba(var(--line),.14)}
 .v-rail .bar i{position:absolute;inset:0;background:var(--gold-fill);transform-origin:left;transform:scaleX(0)}
@@ -104,7 +104,7 @@
   .motion.scrub .v-copy{top:80px;left:var(--gl);right:var(--gr);width:auto;gap:12px}
   .motion.scrub .v-copy .lede{font-size:15px}
   .motion.scrub .pin.go .v-copy .lede{opacity:0}
-  .motion.scrub .v-cta{left:var(--gl);right:var(--gr);width:auto;bottom:66px;gap:12px}
+  .motion.scrub .v-cta{left:var(--gl);right:var(--gr);width:auto;bottom:100px;gap:12px}
   .motion.scrub .pin.end .v-cap{opacity:0}
   .v-grab{left:0;right:0;top:30%;bottom:26%}
   .v-b{width:22px;height:22px;margin:-11px 0 0 -11px;font-size:10px;line-height:20px}
@@ -122,3 +122,4 @@
 .enq .chips span.flash{animation:v-flash 1.4s var(--ease)}
 @keyframes v-flash{0%,40%{box-shadow:0 0 0 6px rgba(var(--gold-rgb),.35)}100%{box-shadow:0 0 0 0 rgba(var(--gold-rgb),0)}}
 @media (prefers-reduced-motion:reduce){.enq .chips span.flash{animation:none}}
+/* 11 Dec: parts list, caption and the phone closing line sit higher, clear of the larger 34automation rider */
