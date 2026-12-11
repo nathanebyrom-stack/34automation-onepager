@@ -636,6 +636,7 @@ a.tel{white-space:nowrap} /* the business mobile never splits across two lines (
 .ncard:hover,.ncard:focus-within{border-color:var(--gold)}
 .ncard .lbl b{color:var(--gold);font-weight:400}
 .ncard .h3 a{color:var(--silver);text-decoration:none}
+.keepcase{text-transform:none} /* an acronym plural (SMEs) inside an upper-case news title keeps its lower-case s; scripts/news.mjs */
 .ncard .h3 a::after{content:"";position:absolute;inset:0} /* the whole card is the link */
 .ncard p{color:var(--steel);margin:0}
 .ncard .more{margin-top:auto;padding-top:6px;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
