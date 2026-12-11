@@ -181,7 +181,7 @@
     var dir='video/sheets/'+(small?'m':'d')+'/';
     var sheets=new Array(SHEETS),loaded=0,fw=0,fh=0,ctx=cv.getContext('2d',{alpha:false});
     var copy=document.getElementById('heroCopy'),bar=document.getElementById('scrubBar'),no=document.getElementById('frameNo');
-    var mid=document.getElementById('heroMid'),midLines=mid?[].slice.call(mid.children):[];
+    var mid=document.getElementById('heroMid'),midLines=mid?[].slice.call(mid.querySelectorAll('span')):[],num=document.getElementById('heroNum');
     var target=0,shown=-1,cur=0,raf=false,W=0,H=0,dpr=1;
     function size(){dpr=Math.min(devicePixelRatio||1,1.5);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);shown=-1;draw();}
     function draw(){
@@ -206,6 +206,10 @@
       target=p*(N-1);
       if(bar){bar.style.transform='scaleX('+p+')';bar.parentNode.style.setProperty('--p',p.toFixed(4));} // --p pushes the silver 34automation along
       if(copy){var k=Math.min(Math.max((p-.28)/.10,0),1);copy.style.opacity=1-k;copy.style.transform='translateY('+(k*24)+'px)';}
+      if(num){ // the business mobile slides in from the left over the first 12% of the scroll (eased to a stop under the logo's 34), then stays
+        var n=Math.min(Math.max(p/.12,0),1),e=1-Math.pow(1-n,3),o=Math.min(n*2,1);
+        num.style.opacity=o.toFixed(3);num.style.visibility=o>.01?'visible':'hidden';num.style.transform='translateX('+((e-1)*60).toFixed(2)+'vw)';
+      }
       if(mid){ // the statement: lines arrive at 38%, 44% and 50% of the scroll, after the headline has cleared, then hold (every beat is a share of the scroll, so they all scale with it: the film's scroll was doubled, then sped up 30%, on 11 Nov, then cut 40% on 13 Nov), and leave together at 88%
         var out=1-Math.min(Math.max((p-.88)/.06,0),1),vis=Math.min(Math.max((p-.36)/.07,0),1)*out;
         mid.style.opacity=vis.toFixed(3);
