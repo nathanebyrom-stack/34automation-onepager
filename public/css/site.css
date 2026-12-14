@@ -202,7 +202,13 @@ p{margin:0}
 /* 01: each card ends in a Play video button that opens its film over the page (Nathan, 15 Nov 2026): a ring and triangle in the card's gold, the words under it, centred at the foot.
    Its hit area is stretched over the whole card (::after), so a click anywhere on the card plays; the card's words let the click through.
    Shown only when scripts run (.js), because the film needs them. Named .pv, not .play: Starlight has a .play of its own */
-.offer .col{position:relative}
+.offer .col{position:relative;isolation:isolate}
+/* 01: a faint line drawing bleeds through each card, behind the words and the Play video button (Nathan, 13 Dec 2026; strength approved 14 Dec).
+   The files are see-through, with the faintness in the file itself: about 11% behind the words, rising to 22% at the foot. By day they print as a negative, like the other textures. */
+.offer .col::before{content:"";position:absolute;inset:0;z-index:-1;background:center bottom/cover no-repeat;filter:var(--tex-filter);pointer-events:none}
+.offer .col:nth-child(1)::before{background-image:url(/img/20-card-web.webp)}
+.offer .col:nth-child(2)::before{background-image:url(/img/20-card-mkt.webp)}
+.offer .col:nth-child(3)::before{background-image:url(/img/20-card-auto.webp)}
 .js .offer .col>.lbl,.js .offer .col>.h3,.js .offer .col>p{position:relative;z-index:1;pointer-events:none}
 .pv{display:none;-webkit-appearance:none;appearance:none;align-self:center;margin:auto 0 0;padding:12px 0 0;border:0;border-radius:0;background:none;color:var(--gold);font:inherit;cursor:pointer;justify-items:center;gap:10px;-webkit-tap-highlight-color:transparent}
 .js .pv{display:grid}
