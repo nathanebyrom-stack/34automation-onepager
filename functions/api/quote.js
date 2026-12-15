@@ -134,8 +134,7 @@ export async function onRequestPost({ request, env: rawEnv }) {
   if (!sent.ok) return json({ ok: false, code: "send_failed", status: sent.status }, 502);
 
   if (site.quote.acknowledge === true && env.SEND_ACK !== "0") {
-    // This goes to whatever address was typed in, so nothing typed in may ride along: no files, no answers, and a first name only if it is plainly one
-    // (letters, with an apostrophe or hyphen, 40 at most). Anything else, a web address above all, gets a plain "Hi".
+    // a plain acknowledgement: no files and no copy of their answers. Greets by first name only when it's plainly a name (letters, with an apostrophe or hyphen, 40 at most)
     const hello = /^\p{L}[\p{L}\p{M}'’-]{0,39}$/u.test(first) ? `Hi ${first}` : "Hi";
     const lines = ["Thanks for getting in touch.. your product details and files have landed with me, and a quote will follow.", "If there's anything to add, just reply to this email."];
     await send(env, {

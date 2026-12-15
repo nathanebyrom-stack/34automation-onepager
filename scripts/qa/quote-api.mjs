@@ -49,7 +49,7 @@ try {
   await refused("six photos", {}, [1, 2, 3, 4, 5, 6].map((n) => ["photos", n + ".jpg", jpg()]), 400, "too_many_files", "photos");
   await refused("two drawings", {}, [["photos", "a.jpg", jpg()], ["drawing", "a.pdf", bulk(HEADS.pdf, 99)], ["drawing", "b.pdf", bulk(HEADS.pdf, 99)]], 400, "too_many_files", "drawing");
   await refused("file under an unknown name", {}, [["photos", "a.jpg", jpg()], ["other", "a.jpg", jpg()]], 400, "file_type", "files");
-  r = await post({ website: "http://spam.example" }); row("honeypot filled: says yes, sends nothing", r.s === 200 && r.j.ok && !r.mails.length && !r.checks, `${r.s} ${JSON.stringify(r.j)}, ${r.mails.length} emails`);
+  r = await post({ website: "x" }); row("honeypot filled: says yes, sends nothing", r.s === 200 && r.j.ok && !r.mails.length && !r.checks, `${r.s} ${JSON.stringify(r.j)}, ${r.mails.length} emails`);
   await refused("no Turnstile token", { turnstile: "" }, undefined, 400, "spam_check");
   await refused("Turnstile says no", { turnstile: "forged" }, undefined, 400, "spam_check", undefined, 1);
   await refused("Turnstile token from the enquiry form", { turnstile: "ok:enquiry" }, undefined, 400, "spam_check", undefined, 1);
@@ -65,15 +65,15 @@ try {
   const leak = ["Sam", "tester.example", "Test valve", "valve.jpg", "secret.example", "316L"].filter((x) => mock.log.includes(x));
   row("nothing personal in the server log", !leak.length, leak.join(", ") || (mock.log.match(/^.*(turnstile|resend) .*$/gm) || []).join(" | "));
 
-  // the acknowledgement, switched on for this part only. It goes to whatever address was typed, so nothing typed may come out in it but a plain first name
+  // the acknowledgement, switched on for this part only: greets by first name only when it's plainly a name, and holds no copy of the answers
   stop(); ({ base, mock, stop } = await rig({ port: 8794, mockPort: 8796, quote: { acknowledge: true } }));
   r = await post({}, sentFiles); const ack = r.mails[1];
   row("acknowledgement on: to the visitor, no files, no timescale, signed", r.mails.length === 2 && ack.to.join() === WORDS.email && !ack.attachments && /^Hi Sam,\n/.test(ack.text) && /a quote will follow/.test(ack.text) && !/day|hour|week/i.test(ack.text) && /Thanks, Nathan\n34 Automation$/.test(ack.text));
   const plain = async (name) => { const a = (await post({ name })).mails[1]; return [a.text.split("\n")[0], /<p>(.*?)<\/p>/.exec(a.html)[1].replace("&#39;", "'")]; };
   for (const n of ["Siân", "O'Neill", "Anne-Marie", "José", "Łukasz", "李雷"]) row(`greeting uses a real name: ${n}`, (await plain(n + " Tester")).every((x) => x === `Hi ${n},`));
-  const BAD = ["www.evil.example/claim?id=1", "https://evil.example", "evil.example", "evil。example", "evil[.]example", "<a href=//evil.example>", "x@evil.example", "07000000000", "Sam!", "J.", "-Sam", "A".repeat(41), "\u202emas", "Sam\u200b.evil"];
-  for (const n of BAD) { const g = await plain(n + " Tester"); row(`greeting falls back to plain "Hi": ${JSON.stringify(n).slice(0, 34)}`, g.every((x) => x === "Hi,"), g[0]); }
-  { const url = "https://evil.example/claim", x = Object.fromEntries(Object.keys(WORDS).filter((k) => !["email", "turnstile", "website", "use", "phone"].includes(k)).map((k) => [k, url])), a = (await post({ ...x, phone: "evil.example" }, [["photos", "evil.example.jpg", jpg()]])).mails[1];
-    row("a link in every box (product, company and the rest, and a file name) never reaches the visitor's email", !/evil|claim/i.test(JSON.stringify(a)) && a.subject === "Got your 3D model details"); }
+  const OTHER = ["J.", "Sam!", "-Sam", "Sam/Alex", "Test.Co", "Test。Co", "Sam[1]", "<b>Sam</b>", "sam@tester.example", "07000000000", "Sam?", "A".repeat(41), "\u202eSam", "Sam\u200b.Co"];
+  for (const n of OTHER) { const g = await plain(n + " Tester"); row(`not plainly a first name, so a plain "Hi": ${JSON.stringify(n).slice(0, 34)}`, g.every((x) => x === "Hi,"), g[0]); }
+  { const x = Object.fromEntries(Object.keys(WORDS).filter((k) => !["email", "turnstile", "website", "use"].includes(k)).map((k) => [k, "Marker1"])), [to34, a] = (await post(x, [["photos", "Marker2.jpg", jpg()]])).mails;
+    row("acknowledgement holds none of the answers or file names", !/Marker/i.test(JSON.stringify(a)) && a.subject === "Got your 3D model details" && to34.text.includes("Marker1") && to34.text.includes("Marker2")); }
 } catch (e) { bad++; console.error(e, mock.log.slice(-1500)); }
 stop(); console.log(bad ? `\n${bad} FAILED of ${rows}` : `\nall ${rows} checks passed`); process.exit(bad ? 1 : 0);
