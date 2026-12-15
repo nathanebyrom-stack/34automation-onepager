@@ -4,9 +4,9 @@
 //   p 0.00-0.08  Section A-A lies on the sheet in pencil.
 //   p 0.06-0.16  The section lifts off the paper; its hatched faces come up with it.
 //   p 0.16-0.42  Each branch's section sweeps round its own axis into a solid, the housing rises out of the section plane, the bonnet boss grows. Dark solid turns to 316 steel.
-//   p 0.40-0.56  The internals come down into the body in assembly order: seat springs, seats, ball, stem, bonnet, bonnet bolts, packing, gland nut, lever, flange bolts.
-//   p 0.60-0.84  It comes apart in the reverse order, the internals by the path they could really take (top entry: the seats draw back 11 on their springs to let the ball past);
-//                the flange bolts are drawn straight out from the faces, as an exploded drawing shows them. Balloons and parts-list rows appear as each part clears.
+//   p 0.40-0.56  The internals come down into the body in assembly order: seat springs, seats, ball, stem, bonnet, bonnet bolts, packing, gland nut, lever.
+//   p 0.60-0.84  It comes apart in the reverse order, each part by a path it could really take (top entry: the seats draw back 11 on their springs to let the ball past);
+//                balloons and parts-list rows appear as each part clears. The flanges' bolts belong to the pipe joint, so they are not part of the valve.
 //   p 0.86-1.00  Hold: drag to turn, and the call to action.
 // Dimensions are the drawing's, 34A-0100 rev A and 34A-0107 rev D (js/sheet.js, 4 drawing units = 1 mm): bore Ø50, flange Ø165 x 18 with its Ø102 x 2 raised face, neck Ø80, hub Ø102.5
 // with a 45° taper, face to face 230, seat pockets Ø62 to 64 from the centre, Ø80 cavity, ball SØ76, holes 4x Ø18 on PCD 125. js/models.js builds the same parts: change both together.
@@ -168,7 +168,7 @@ function part(id,mat){const g=new THREE.Group();g.userData.mats=[mat];model.add(
 const SEAT=[];for(let r=23;r<=26;r+=.5)SEAT.push([r,Math.sqrt(38*38-r*r)]);SEAT.push([31,32.71],[31,48],[23,48]);
 const seats=DIRS.map((d,i)=>{const m=partMat({color:0xebe8e1,metalness:0,roughness:.55}),g=part('seat'+i,m),inner=new THREE.Group();
   inner.add(turned(SEAT,m,64));alongAxis(inner,d);g.add(inner);g.userData.dir=d;g.userData.inner=inner;g.userData.w=[.58+i*.06,.76+i*.06];return g;});
-// 11 seat springs, one behind each seat, 48 to 64 from the centre
+// 08 seat springs, one behind each seat, 48 to 64 from the centre
 const spGeo=waveSpring(24,31,16),springs=DIRS.map((d,i)=>{const m=partMat({color:0xc9ced4,metalness:.5,roughness:.45}),g=part('sp'+i,m),inner=new THREE.Group();
   inner.add(new THREE.Mesh(spGeo,m));alongAxis(inner,d);g.add(inner);g.userData.dir=d;g.userData.inner=inner;g.userData.w=[.66+i*.05,.84+i*.05];return g;});
 // 04 stem
@@ -180,11 +180,8 @@ const spGeo=waveSpring(24,31,16),springs=DIRS.map((d,i)=>{const m=partMat({color
 {const m=partMat({}),g=part('bonnet',m);
   g.add(turned([[9.5,88],[39.97,88],[39.97,100],[60,100],[60,114],[22,114],[22,140],[16,140],[16,130],[14,130],[14,112],[9.5,112]],m,96));
   BOLT_TH.forEach(t=>{const h=new THREE.Mesh(new THREE.CircleGeometry(4.5,20),holeMat);h.rotation.x=-H;h.position.set(50*Math.cos(t),114.08,50*Math.sin(t));g.add(h);});}
-// 10 bonnet bolts, M8 x 30. 08 flange bolts, M16: head and washer on the valve side, y 0 is the back of the flange
+// 10 bonnet bolts, M8 x 30
 const bBolts=BOLT_TH.map((t,i)=>{const m=partMat({roughness:.4}),g=part('bb'+i,m),b=new THREE.Group();b.add(cyl(7.5,0,5.3,m,6),cyl(4,-30,0,m,16));b.position.set(50*Math.cos(t),114,50*Math.sin(t));g.add(b);return g;});
-const fBolts=[];DIRS.forEach((d,bi)=>{const z=new THREE.Vector3().crossVectors(UP,d);
-  BOLT_TH.forEach((t,k)=>{const m=partMat({roughness:.4}),g=part('fb'+bi+'_'+k,m),b=new THREE.Group();b.add(cyl(24/Math.sqrt(3),-13,-3,m,6),cyl(15,-3,0,m),cyl(8,-3,62,m,24));
-    b.position.copy(d).multiplyScalar(97).addScaledVector(UP,62.5*Math.sin(t)).addScaledVector(z,62.5*Math.cos(t));alongAxis(b,d);g.add(b);g.userData.dir=d;g.userData.w=[.02+bi*.05+k*.012,.30+bi*.05+k*.012];fBolts.push(g);});});
 // 05 gland packing: three PTFE rings in the stuffing box
 const packs=[0,1,2].map(k=>{const m=partMat({color:0xebe8e1,metalness:0,roughness:.6}),g=part('pk'+k,m);g.add(turned([[9,0],[14,0],[14,4],[9,4]],m,48));g.children[0].position.y=112+k*4;return g;});
 // 06 gland nut
@@ -202,7 +199,7 @@ const W_={lever:[0,.2],nut:[.06,.26],pk:[.12,.32],bb:[.18,.36],bonnet:[.26,.46],
 const LIFT={lever:462,nut:430,bb:402,bonnet:340,stem:255,ball:232};
 parts.lever.userData.w=W_.lever;parts.nut.userData.w=W_.nut;parts.bonnet.userData.w=W_.bonnet;parts.stem.userData.w=W_.stem;parts.ball.userData.w=W_.ball;
 packs.forEach(g=>g.userData.w=W_.pk);bBolts.forEach(g=>g.userData.w=W_.bb);
-const allParts=[parts.ball,...seats,...springs,parts.stem,parts.bonnet,...bBolts,...fBolts,...packs,parts.nut,parts.lever];
+const allParts=[parts.ball,...seats,...springs,parts.stem,parts.bonnet,...bBolts,...packs,parts.nut,parts.lever];
 
 /* ---------- the drawing: Section A-A as on the sheet, in pencil; centre lines in gold. It rides in the section plane ---------- */
 const dwg=new THREE.Group();dwg.position.y=.25;model.add(dwg);
@@ -228,9 +225,9 @@ const dwg=new THREE.Group();dwg.position.y=.25;model.add(dwg);
   dwg.userData.hatch=LS(hatch,new THREE.LineBasicMaterial({color:pencil,transparent:true,opacity:.34,toneMapped:false}));
   const c=LS(cl,new THREE.LineDashedMaterial({color:gold,dashSize:6,gapSize:2.4,transparent:true,opacity:.75,toneMapped:false}));c.computeLineDistances();dwg.userData.cl=c;
 })();
-// gold chain lines along the axes the parts leave by, shown while it is apart
+// a gold chain line along the axis the parts leave by, shown while it is apart
 const axisMat=new THREE.LineDashedMaterial({color:gold,dashSize:7,gapSize:3,transparent:true,opacity:0,toneMapped:false});
-{const a=[0,96,0,0,700,0];DIRS.forEach(d=>a.push(d.x*117,0,d.z*117,d.x*230,0,d.z*230));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));const l=new THREE.LineSegments(g,axisMat);l.computeLineDistances();model.add(l);}
+{const a=[0,96,0,0,700,0],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));const l=new THREE.LineSegments(g,axisMat);l.computeLineDistances();model.add(l);}
 
 /* ---------- the sheet it lies on, and a soft contact shadow ---------- */
 const SHEET_Y=-92;
@@ -306,30 +303,28 @@ function place(e){
   const back=ease(seg(e,.38,.46));
   seats.forEach((g,i)=>{const d=g.userData.dir,t=seg(e,g.userData.w[0],g.userData.w[1]);leave(g.userData.inner,d,t,11*back,-38,50);
     const p=springs[i],u=seg(e,p.userData.w[0],p.userData.w[1]),k=1-11/16*back*(1-smooth(seg(t,0,.2)));p.userData.inner.scale.y=k;leave(p.userData.inner,d,u,48+16*(1-k),-8,108);});
-  fBolts.forEach(g=>{g.position.copy(g.userData.dir).multiplyScalar(45*le(g.userData.w));});
 }
 function leave(o,d,t,a,b,c){o.position.copy(d).multiplyScalar(lerp(lerp(a,b,ease(seg(t,0,.3))),c,ease(seg(t,.7,1))));o.position.y=150*ease(seg(t,.3,.7));} // a: how far out along its port it starts, b: in the middle, c: at the end
 function fade(g,o){g.visible=o>.002;g.userData.mats.forEach(m=>{m.opacity=o;const tr=o<.999;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true;}m.depthWrite=!tr||o>.6;});}
 
 /* ---------- balloons and the parts list ---------- */
-const ITEMS=[ // item, which object, a point on it (local), its half-width, which side its balloon goes
+const ITEMS=[ // item, which object, a point on it (local), its half-width, which side its balloon goes; past: a point its column of balloons stands clear of (the spring beyond the seat)
   {n:1,name:'Valve body, 4-way DN50',mat:'316L',q:'1',obj:model,at:V3(0,10,0),r:128,side:-1},
   {n:2,name:'Ball, SØ76, L-port',mat:'316L',q:'1',obj:parts.ball,at:V3(0,0,0),r:38,side:1},
-  {n:3,name:'Seat ring',mat:'PTFE',q:'4',obj:seats[0].userData.inner,at:V3(-31,35,0),r:0,side:1},
+  {n:3,name:'Seat ring',mat:'PTFE',q:'4',obj:seats[0].userData.inner,at:V3(-31,35,0),r:0,side:1,past:V3(-31,78,0)},
   {n:4,name:'Stem',mat:'17-4PH',q:'1',obj:parts.stem,at:V3(0,96,0),r:10,side:-1},
   {n:5,name:'Gland packing',mat:'PTFE',q:'1 set',obj:packs[1],at:V3(0,118,0),r:14,side:-1},
   {n:6,name:'Gland nut',mat:'316',q:'1',obj:parts.nut,at:V3(0,146,0),r:21,side:1},
   {n:7,name:'Lever handle',mat:'316',q:'1',obj:parts.lever.userData.tip,at:V3(0,0,0),r:4,side:-1},
-  {n:8,name:'Flange bolt M16',mat:'A4-70',q:'16',obj:fBolts[1].children[0],at:V3(0,30,0),r:8,side:1},
+  {n:8,name:'Seat spring',mat:'316',q:'4',obj:springs[1].userData.inner,at:V3(0,8,0),r:20,side:-1},
   {n:9,name:'Bonnet',mat:'316L',q:'1',obj:parts.bonnet,at:V3(0,108,0),r:60,side:1},
-  {n:10,name:'Bonnet bolt M8',mat:'A4-70',q:'4',obj:bBolts[1].children[0],at:V3(0,-12,0),r:6,side:-1},
-  {n:11,name:'Seat spring',mat:'316',q:'4',obj:springs[1].userData.inner,at:V3(0,8,0),r:20,side:-1}];
+  {n:10,name:'Bonnet bolt M8',mat:'A4-70',q:'4',obj:bBolts[1].children[0],at:V3(0,-12,0),r:6,side:-1}];
 const NS='http://www.w3.org/2000/svg',lead=$('vLead'),bal=$('vBal'),rows=[].slice.call(document.querySelectorAll('#vRows tr')),cap=$('vCap');
 ITEMS.forEach(it=>{it.b=document.createElement('span');it.b.className='v-b';it.b.textContent=String(it.n).padStart(2,'0');bal.appendChild(it.b);
   it.g=document.createElementNS(NS,'g');it.l=document.createElementNS(NS,'line');it.d=document.createElementNS(NS,'circle');it.d.setAttribute('r','2.2');it.g.append(it.l,it.d);lead.appendChild(it.g);
   it.row=rows.find(r=>r.dataset.i===String(it.n));});
 // when each item counts as clear of the rest (fraction of the explode)
-const CLEAR={1:.02,2:W_.ball[0]+.1,3:seats[0].userData.w[0]+.12,4:W_.stem[0]+.1,5:W_.pk[0]+.1,6:W_.nut[0]+.1,7:W_.lever[0]+.08,8:fBolts[4].userData.w[0]+.12,9:W_.bonnet[0]+.1,10:W_.bb[0]+.1,11:springs[1].userData.w[0]+.12};
+const CLEAR={1:.02,2:W_.ball[0]+.1,3:seats[0].userData.w[0]+.12,4:W_.stem[0]+.1,5:W_.pk[0]+.1,6:W_.nut[0]+.1,7:W_.lever[0]+.08,8:springs[1].userData.w[0]+.12,9:W_.bonnet[0]+.1,10:W_.bb[0]+.1};
 
 /* ---------- dimensions (Nathan, 17 Nov 2026): once it is apart, the Dimensions button (#vDim) swaps the balloons for each part's sizes. Every figure is read off the model above.
    The lines are drawn in the page's svg from points on the parts, so they follow each part as the valve is turned. A part round the stem's axis measures the same from every side,
@@ -347,8 +342,7 @@ const DIMS=[
   {t:'Ø62 × 16',obj:springs[1].userData.inner,a:V3(-31,8,0),b:V3(31,8,0),od:0,s:-1},
   {t:'Ø165',obj:model,a:V3(0,82.5,113),b:V3(0,-82.5,113),o:'l',ov:V3(-1,0,0),od:98,s:-1},
   {t:'Ø50 H7',obj:model,a:V3(115,25,0),b:V3(115,-25,0),od:0,s:1},
-  {t:'230',obj:model,a:V3(-115,-51,0),b:V3(115,-51,0),o:'l',ov:V3(0,-1,0),od:62,s:1},
-  {t:'M16',obj:fBolts[4].children[0],a:V3(-8,50,0),b:V3(8,50,0),od:0,s:-1}];
+  {t:'230',obj:model,a:V3(-115,-51,0),b:V3(115,-51,0),o:'l',ov:V3(0,-1,0),od:62,s:1}];
 const mkS=(n,cls,par)=>{const e=document.createElementNS(NS,n);if(cls)e.setAttribute('class',cls);par.appendChild(e);return e;};
 DIMS.forEach(d=>{d.el=document.createElement('span');d.el.className='v-d';d.el.textContent=d.t;bal.appendChild(d.el);
   d.g=mkS('g','vd',lead);d.e1=mkS('line','e',d.g);d.e2=mkS('line','e',d.g);d.m=mkS('line','m',d.g);d.h1=mkS('polygon','',d.g);d.h2=mkS('polygon','',d.g);});
@@ -459,12 +453,12 @@ function labels(p,ex){
   const L=[],R=[];let latest=null,lt=-1;
   ITEMS.forEach(it=>{const on=p>.6&&(ex>=CLEAR[it.n]||p>.86);it.row.classList.toggle('on',on);if(on&&CLEAR[it.n]>lt){lt=CLEAR[it.n];latest=it;}
     let show=on&&!dimOn;
-    if(show){tmp.copy(it.at);it.obj.localToWorld(tmp);tmp.addScaledVector(right,it.side*it.r);tmp.project(camera);it.x=(tmp.x+1)/2*W;it.y=(1-tmp.y)/2*Hh;show=it.y>72&&it.y<Hh-44&&it.x>8&&it.x<W-8;}
+    if(show){tmp.copy(it.at);it.obj.localToWorld(tmp);tmp.addScaledVector(right,it.side*it.r);tmp.project(camera);it.x=(tmp.x+1)/2*W;it.y=(1-tmp.y)/2*Hh;it.cx=it.x;if(it.past){tmp.copy(it.past);it.obj.localToWorld(tmp);tmp.project(camera);it.cx=Math.max(it.x,(tmp.x+1)/2*W);}show=it.y>72&&it.y<Hh-44&&it.x>8&&it.x<W-8;}
     if(!show){it.b.classList.remove('on');it.g.classList.remove('on');return;}
     (it.side<0?L:R).push(it);});
   const gap=mode==='m'?26:31,top=mode==='m'?region[1]+6:96,bot=mode==='m'?region[1]+region[3]-2:Hh-110,off=mode==='m'?26:46,r0=mode==='m'?11:13;
   [[L,-1],[R,1]].forEach(([arr,s])=>{if(!arr.length)return;arr.sort((a,b)=>a.y-b.y);
-    let col=s<0?Math.min(...arr.map(a=>a.x))-off:Math.max(...arr.map(a=>a.x))+off;
+    let col=s<0?Math.min(...arr.map(a=>a.x))-off:Math.max(...arr.map(a=>a.cx))+off;
     if(s>0&&mode==='d')col=Math.min(col,bomLeft-22); // balloons on the right stop short of the parts list
     const bx=Math.min(Math.max(col,14),W-14);
     let y=-1e9;arr.forEach(a=>{a.by=Math.max(a.y,y+gap,top);y=a.by;});

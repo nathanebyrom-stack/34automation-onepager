@@ -132,9 +132,9 @@ The valve's drawing (34A-0100, rev A) moved to EN 1092-1 PN16 flanges after this
 | Flange | Ø120 × 14, raised face Ø84 × 2 | Ø165 × 18 including its Ø102 × 2 raised face |
 | Bolt holes | 4× Ø9 on PCD 100 | 4× Ø18 on PCD 125 |
 | Hub | stepped | 45° taper, Ø102.5 at 75 to Ø80 at 86.25, R2.5 into the flange |
-| Flange bolts (08) | M8, heads at the face | M16, heads and washers on the valve side |
+| Flange bolts (was 08) | M8, heads at the face | taken out: they belong to the pipe joint, not the valve |
 | Seat rings (03) | flat, 8 long | SR38 band Ø46 to Ø52, 45° chamfer to Ø62, back at 48 |
-| Seat springs (11) | none | one behind each seat, 48 to 64 |
+| Seat springs (new 08) | none | one behind each seat, 48 to 64 |
 | Body, inside | open shell | Ø80 cavity, Ø62 seat pockets to 64 |
 | Ball slot | a block on the ball | cut, 7 wide, floor at 32 |
 | Stem | Ø18 × 144 | Ø18 × 137 (33 to 170) |
@@ -144,6 +144,6 @@ The valve's drawing (34A-0100, rev A) moved to EN 1092-1 PN16 flanges after this
 | 34A-0107 | rev C, parallelism 0.02, Ra 1.6 on the faces | rev D, parallelism 0.1, Ra 6.3 on the raised faces |
 
 - `js/motion.js` and `js/models.js` each build these parts from their own copy of the profiles: change both together, and `js/sheet.js` with them.
-- The explode now draws the seats back 11 into their pockets before the ball goes by. The flange bolts come straight out from the faces, as an exploded drawing shows them; it is not a way they could be fitted.
+- The explode now draws the seats back 11 into their pockets before the ball goes by.
 - Scroll lengths, stage timings, camera and lighting are as they were. No new Three.js class, so `scripts/vendor-three.mjs` was not run.
-- The bolts' length is not printed on the page: "M16" only. Nuts and the mating pipe flanges are not modelled.
+- No flange bolts: the valve is drawn and listed as it is supplied, without the pipe joint. The parts list has ten items, 08 now the seat spring. The chain lines out along the ports went with the bolts; the one up the stem stays.

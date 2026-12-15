@@ -44,7 +44,6 @@ const BOLT_TH=[45,135,225,315].map(a=>a*PI/180),DIRS=[V3(1,0,0),V3(-1,0,0),V3(0,
 function holes(par,r,y,flip){BOLT_TH.forEach(t=>{const h=new THREE.Mesh(new THREE.CircleGeometry(r,32),holeMat);h.rotation.x=flip?H:-H;h.position.set(62.5*Math.cos(t),y,62.5*Math.sin(t));par.add(h);});}
 const cyl=(r,y0,y1,m,n=32)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,y1-y0,n),m);c.position.y=(y0+y1)/2;return c;};
 function bonnetBolt(){const b=new THREE.Group(),m=mk({roughness:.4});b.add(cyl(7.5,0,5.3,m,6),cyl(4,-30,0,m,16));return b;} // M8 x 30, head on the bonnet
-function flangeBolt(){const b=new THREE.Group(),m=mk({roughness:.4});b.add(cyl(24/Math.sqrt(3),-13,-3,m,6),cyl(15,-3,0,m),cyl(8,-3,62,m,24));return b;} // M16, head and washer on the valve side: y 0 is the back of the flange
 // the ball's drive slot, across its top along Z: the sphere is cut on the slot's own edges, so they come out straight
 function slotted(geo,w,fl){const p=geo.attributes.position.array,q=[],put=P=>{for(let i=1;i+1<P.length;i++)q.push(...P[0],...P[i],...P[i+1]);};
   const cut=(P,k,s,v)=>{const o=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],da=s*(a[k]-v),db=s*(b[k]-v);if(da>=0)o.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);o.push(a.map((x,j)=>x+(b[j]-x)*t));}});return o;};
@@ -67,13 +66,12 @@ function waveSpring(r0,r1,len){const pos=[],idx=[],N=4,S=96,th=.7,pit=len/N,amp=
 const fil=[];for(let i=0;i<=5;i++){const t=i/5*H;fil.push([42.5-2.5*Math.sin(t),94.5+2.5*Math.cos(t)]);} // R2.5, flange to neck
 const FACE=[[25,115],[51,115],[51,113],[82.5,113],[82.5,97],...fil];
 const BR=[[25,64],...FACE,[40,86.25],[51.25,75],[31,31],[31,64]]; // the last two close the section inside the housing, along the seat pocket
-function body(m){ // 01 the body: four branches, the housing, the bonnet boss, and the 16 flange bolts
+function body(m){ // 01 the body: four branches, the housing and the bonnet boss. Its flanges' bolts belong to the pipe joint, so they are not part of the valve
   DIRS.forEach(d=>{const g=new THREE.Group();alongAxis(g,d);g.add(turned(BR,steel,96));edges(BR,[BR.length-2],g);holes(g,9,113.05);holes(g,9,96.95,true);m.add(g);});
   const RH=Math.hypot(75,51.25),asinA=r=>Math.asin(r/RH),s=cutSphere(RH,96,64,[[0,1,0,asinA(40)],[1,0,0,asinA(25)],[-1,0,0,asinA(25)],[0,0,1,asinA(25)],[0,0,-1,asinA(25)]]);
   m.add(new THREE.Mesh(s.upper,steel),new THREE.Mesh(s.lower,steel));
   const boss=new THREE.Group(),BP=[[40,0],[40,40],[60,40],[60,0]];boss.position.y=60;m.add(boss);boss.add(turned(BP,steel,96));edges(BP,[0,3],boss);
-  DIRS.forEach(d=>{const z=new THREE.Vector3().crossVectors(UP,d);BOLT_TH.forEach(t=>{const b=flangeBolt();b.position.copy(d).multiplyScalar(97).addScaledVector(UP,62.5*Math.sin(t)).addScaledVector(z,62.5*Math.cos(t));alongAxis(b,d);m.add(b);});});
-  // 03 seat rings: an SR38 band on the ball from Ø46 to Ø52, a 45° chamfer out to Ø62, the back face 48 from the centre. 11 a wave spring behind each, 48 to 64
+  // 03 seat rings: an SR38 band on the ball from Ø46 to Ø52, a 45° chamfer out to Ø62, the back face 48 from the centre. 08 a wave spring behind each, 48 to 64
   const SEAT=[];for(let r=23;r<=26;r+=.5)SEAT.push([r,Math.sqrt(38*38-r*r)]);SEAT.push([31,32.71],[31,48],[23,48]);
   DIRS.forEach(d=>{const r=turned(SEAT,mk({color:0xebe8e1,metalness:0,roughness:.55}),64),w=new THREE.Mesh(waveSpring(24,31,16),mk({color:0xc9ced4,metalness:.5,roughness:.45}));alongAxis(r,d);alongAxis(w,d);w.position.copy(d).multiplyScalar(48);m.add(r,w);});}
 function ball(m){ // 02 the ball, L-port facing +X and +Z
@@ -105,8 +103,7 @@ const MODELS={
     {t:'Ø120 × 52',obj:s.bonnet,c:V3(0,100,0),r:60,o:'w',ov:V3(0,-1,0),od:13,s:1},
     {t:'Ø165',obj:m,a:V3(0,82.5,113),b:V3(0,-82.5,113),o:'l',ov:V3(-1,0,0),od:90,s:-1,n:V3(0,0,1)},
     {t:'Ø50 H7',obj:m,a:V3(-115,25,0),b:V3(-115,-25,0),od:0,s:1,n:V3(-1,0,0)},
-    {t:'230',obj:m,a:V3(-115,-51,0),b:V3(115,-51,0),o:'l',ov:V3(0,-1,0),od:46,s:1},
-    {t:'M16',obj:m,a:V3(147,52.2,-44.2),b:V3(147,36.2,-44.2),od:0,s:1,n:V3(1,0,0)}];}},
+    {t:'230',obj:m,a:V3(-115,-51,0),b:V3(115,-51,0),o:'l',ov:V3(0,-1,0),od:46,s:1}];}},
   bonnet:{c:132,R:128,build(m){const s=stemParts(m);return [
     {t:'163',obj:s.L,a:V3(0,170,0),b:V3(163,170,0),o:'w',ov:V3(0,1,0),od:22,s:1},
     {t:'A/F 36',obj:s.nut,c:V3(0,146,0),r:18,od:0,s:1},
