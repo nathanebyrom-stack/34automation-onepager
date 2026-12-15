@@ -30,7 +30,7 @@
 ## Global constraints
 
 - CSP is `script-src 'self'` plus hashes for inline scripts: no inline script is added, and Three.js is served from the site.
-- Dimensions are the drawing's (`public/js/sheet.js`, 4 drawing units = 1 mm): bore Ø50, flange Ø120 × 14 with a 2 mm raised face, neck Ø80, hub Ø102.5, face to face 244, ball SØ76, 4× Ø9 on PCD 100.
+- Dimensions are the drawing's (`public/js/sheet.js`, 4 drawing units = 1 mm). Since 15 Dec 2026: the figures in "The valve to its current drawing" at the foot of this file. The sizes quoted in the sections before it are the first design's.
 - Nothing for this section is fetched until it is within a screen and a half, except its small stylesheet.
 - Section JavaScript at most 160 KB gzip (Three.js copy plus `motion.js`).
 - Render only when something changed; nothing runs while the section is off screen.
@@ -121,3 +121,29 @@ A fresh reviewer read the branch before it was committed. What changed as a resu
 **Claude's calls, not confirmed by Nathan beyond the description:** the balloons swap out rather than show with the dimensions; the button sits above the closing line with the hint beside it; the plain band (no 3D) has no button; the extra callouts on the sheet beyond the main drawing's (Ø84, Ø102.5, R2.5) are read off this file's geometry.
 
 **Checks (headless Chromium, software WebGL, built site with the real headers):** 430×932, 375×667, 820×1180, 1366×650, 1512×900: sheet dimensions legible at p .03; button visible only at the last stage; pressed: 12 dimensions on, 0 balloons; released: 10 balloons back; dragged and arrow-key turns keep the figures on their parts; scrolled back to p .7 the button state resets; no console or CSP errors; nothing scrolls sideways. Section script is 160.8 kB gzip (Three.js 142.2 + motion.js 18.5), against the plan's 160 KB: under if that is KiB, 0.8 kB over if decimal. Not checked: Safari, a real phone, `scripts/qa/valve-probe.mjs` (it starts macOS Chrome).
+
+## The valve to its current drawing (15 Dec 2026)
+
+The valve's drawing (34A-0100, rev A) moved to EN 1092-1 PN16 flanges after this section was built. The 3D here, the sheet in 01, `/models/` and the still now follow it. Figures in mm, heights from the port axis, distances along a port from the ball's centre.
+
+| Part | Was | Now |
+|---|---|---|
+| Face to face | 244 ±0.1 | 230 ±2 |
+| Flange | Ø120 × 14, raised face Ø84 × 2 | Ø165 × 18 including its Ø102 × 2 raised face |
+| Bolt holes | 4× Ø9 on PCD 100 | 4× Ø18 on PCD 125 |
+| Hub | stepped | 45° taper, Ø102.5 at 75 to Ø80 at 86.25, R2.5 into the flange |
+| Flange bolts (08) | M8, heads at the face | M16, heads and washers on the valve side |
+| Seat rings (03) | flat, 8 long | SR38 band Ø46 to Ø52, 45° chamfer to Ø62, back at 48 |
+| Seat springs (11) | none | one behind each seat, 48 to 64 |
+| Body, inside | open shell | Ø80 cavity, Ø62 seat pockets to 64 |
+| Ball slot | a block on the ball | cut, 7 wide, floor at 32 |
+| Stem | Ø18 × 144 | Ø18 × 137 (33 to 170) |
+| Packing | Ø32, 118 to 136 | Ø18 × Ø28, 112 to 124 |
+| Gland nut | hex only | hex 36 A/F, M32 spigot, Ø27.5 nose |
+| Lever | grip top at 176 | hub, stem and grip flush at 170; 163 from the stem's axis to its end |
+| 34A-0107 | rev C, parallelism 0.02, Ra 1.6 on the faces | rev D, parallelism 0.1, Ra 6.3 on the raised faces |
+
+- `js/motion.js` and `js/models.js` each build these parts from their own copy of the profiles: change both together, and `js/sheet.js` with them.
+- The explode now draws the seats back 11 into their pockets before the ball goes by. The flange bolts come straight out from the faces, as an exploded drawing shows them; it is not a way they could be fitted.
+- Scroll lengths, stage timings, camera and lighting are as they were. No new Three.js class, so `scripts/vendor-three.mjs` was not run.
+- The bolts' length is not printed on the page: "M16" only. Nuts and the mating pipe flanges are not modelled.

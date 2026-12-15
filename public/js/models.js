@@ -40,72 +40,95 @@ function cutSphere(R,ws,hs,holes){ // a sphere with round holes cut where its su
   return {upper:build(keepU),lower:build(keepL)};}
 function alongAxis(obj,dir){obj.quaternion.setFromUnitVectors(UP,dir.clone().normalize());}
 const BOLT_TH=[45,135,225,315].map(a=>a*PI/180),DIRS=[V3(1,0,0),V3(-1,0,0),V3(0,0,1),V3(0,0,-1)];
-// four dark discs on a pitch circle of 100: the bolt holes, as the valve draws them. flip: a face that looks down the axis
-function holes(par,r,y,flip){BOLT_TH.forEach(t=>{const h=new THREE.Mesh(new THREE.CircleGeometry(r,20),holeMat);h.rotation.x=flip?H:-H;h.position.set(50*Math.cos(t),y,50*Math.sin(t));par.add(h);});}
-const hexG=new THREE.CylinderGeometry(7.5,7.5,5.3,6),shankG=new THREE.CylinderGeometry(4,4,1,16);
-function bolt(len){const b=new THREE.Group(),m=mk({roughness:.4}),h=new THREE.Mesh(hexG,m);h.position.y=2.65;const s=new THREE.Mesh(shankG,m);s.scale.y=len;s.position.y=-len/2;b.add(h,s);return b;}
+// four dark discs on a flange's pitch circle, PCD 125: the bolt holes, as the valve draws them. flip: a face that looks down the axis
+function holes(par,r,y,flip){BOLT_TH.forEach(t=>{const h=new THREE.Mesh(new THREE.CircleGeometry(r,32),holeMat);h.rotation.x=flip?H:-H;h.position.set(62.5*Math.cos(t),y,62.5*Math.sin(t));par.add(h);});}
+const cyl=(r,y0,y1,m,n=32)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,y1-y0,n),m);c.position.y=(y0+y1)/2;return c;};
+function bonnetBolt(){const b=new THREE.Group(),m=mk({roughness:.4});b.add(cyl(7.5,0,5.3,m,6),cyl(4,-30,0,m,16));return b;} // M8 x 30, head on the bonnet
+function flangeBolt(){const b=new THREE.Group(),m=mk({roughness:.4});b.add(cyl(24/Math.sqrt(3),-13,-3,m,6),cyl(15,-3,0,m),cyl(8,-3,62,m,24));return b;} // M16, head and washer on the valve side: y 0 is the back of the flange
+// the ball's drive slot, across its top along Z: the sphere is cut on the slot's own edges, so they come out straight
+function slotted(geo,w,fl){const p=geo.attributes.position.array,q=[],put=P=>{for(let i=1;i+1<P.length;i++)q.push(...P[0],...P[i],...P[i+1]);};
+  const cut=(P,k,s,v)=>{const o=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],da=s*(a[k]-v),db=s*(b[k]-v);if(da>=0)o.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);o.push(a.map((x,j)=>x+(b[j]-x)*t));}});return o;};
+  for(let t=0;t<p.length;t+=9){const T=[0,3,6].map(k=>[p[t+k],p[t+k+1],p[t+k+2]]);
+    if(T.every(v=>v[1]<=fl)||T.every(v=>v[0]>=w)||T.every(v=>v[0]<=-w)){put(T);continue;}
+    put(cut(T,0,1,w));put(cut(T,0,-1,-w));put(cut(cut(cut(T,0,1,-w),0,-1,w),1,-1,fl));}
+  const n=new Float32Array(q.length);for(let i=0;i<q.length;i+=3){const L=Math.hypot(q[i],q[i+1],q[i+2]);n[i]=q[i]/L;n[i+1]=q[i+1]/L;n[i+2]=q[i+2]/L;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(q,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));return g;}
+function slotFaces(R,w,fl,mat,par){const hl=Math.sqrt(R*R-fl*fl-w*w),f=new THREE.Mesh(new THREE.PlaneGeometry(2*w,2*hl),mat);f.rotation.x=-H;f.position.y=fl;par.add(f);
+  const s=new THREE.Shape();s.moveTo(-hl,fl);for(let i=0;i<=24;i++){const z=-hl+2*hl*i/24;s.lineTo(z,Math.sqrt(R*R-w*w-z*z));}s.lineTo(hl,fl);s.closePath();
+  [-w,w].forEach(x=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(s),mat);m.rotation.y=H;m.position.x=x;par.add(m);});}
+// a wave spring: four wavy flat turns, crest to trough, from y 0 to its working height
+function waveSpring(r0,r1,len){const pos=[],idx=[],N=4,S=96,th=.7,pit=len/N,amp=(pit-th)/2;
+  for(let k=0;k<N;k++){const b=pos.length/3;for(let i=0;i<=S;i++){const f=2*PI*i/S,y=pit*(k+.5)+amp*Math.sin(3*f+(k%2?PI:0));[[r0,-th/2],[r1,-th/2],[r1,th/2],[r0,th/2]].forEach(([r,o])=>pos.push(r*Math.sin(f),y+o,r*Math.cos(f)));}
+    for(let i=0;i<S;i++)for(let e=0;e<4;e++){const a=b+i*4+e,c=b+i*4+(e+1)%4;idx.push(a,a+4,c,c,a+4,c+4);}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
 
-/* ---------- the parts (js/motion.js, read off the drawing: bore Ø50, flange Ø120 x 14, neck Ø80, hub Ø102.5, face to face 244, ball SØ76) ---------- */
-const fil=[];for(let t=-90;t>=-180;t-=18){const r=t*PI/180;fil.push([(170+10*Math.cos(r))/4,(414-10*Math.sin(r))/4]);}
-const BR=[[25,38.5],[25,122],[42,122],[42,120],[60,120],[60,106],...fil,[40,85],[51.25,85],[51.25,75]];
+/* ---------- the parts, as js/motion.js builds them. Sizes are the drawing's, 34A-0100 rev A (mm): face to face 230, flange Ø165 x 18 with its Ø102 x 2 raised face,
+   4x Ø18 on PCD 125, bore Ø50, neck Ø80, hub Ø102.5 with a 45° taper, seat pocket Ø62 to 64 from the centre, ball SØ76, stem Ø18 x 137, 170 from the port axis to the top ---------- */
+const fil=[];for(let i=0;i<=5;i++){const t=i/5*H;fil.push([42.5-2.5*Math.sin(t),94.5+2.5*Math.cos(t)]);} // R2.5, flange to neck
+const FACE=[[25,115],[51,115],[51,113],[82.5,113],[82.5,97],...fil];
+const BR=[[25,64],...FACE,[40,86.25],[51.25,75],[31,31],[31,64]]; // the last two close the section inside the housing, along the seat pocket
 function body(m){ // 01 the body: four branches, the housing, the bonnet boss, and the 16 flange bolts
-  DIRS.forEach(d=>{const g=new THREE.Group();alongAxis(g,d);g.add(turned(BR,steel,96));edges(BR,[0],g);m.add(g);});
+  DIRS.forEach(d=>{const g=new THREE.Group();alongAxis(g,d);g.add(turned(BR,steel,96));edges(BR,[BR.length-2],g);holes(g,9,113.05);holes(g,9,96.95,true);m.add(g);});
   const RH=Math.hypot(75,51.25),asinA=r=>Math.asin(r/RH),s=cutSphere(RH,96,64,[[0,1,0,asinA(40)],[1,0,0,asinA(25)],[-1,0,0,asinA(25)],[0,0,1,asinA(25)],[0,0,-1,asinA(25)]]);
   m.add(new THREE.Mesh(s.upper,steel),new THREE.Mesh(s.lower,steel));
   const boss=new THREE.Group(),BP=[[40,0],[40,40],[60,40],[60,0]];boss.position.y=60;m.add(boss);boss.add(turned(BP,steel,96));edges(BP,[0,3],boss);
-  DIRS.forEach(d=>{const z=new THREE.Vector3().crossVectors(UP,d);BOLT_TH.forEach(t=>{const b=bolt(20);b.position.copy(d).multiplyScalar(120).addScaledVector(UP,50*Math.sin(t)).addScaledVector(z,50*Math.cos(t));alongAxis(b,d);m.add(b);if(!m.userData.fb)m.userData.fb=b;});});
-  const SEAT=[[23,0],[31,0],[31,8],[23,8]];DIRS.forEach(d=>{const r=turned(SEAT,mk({color:0xebe8e1,metalness:0,roughness:.55}),64);alongAxis(r,d);r.position.copy(d).multiplyScalar(30);m.add(r);});} // 03 seat rings
+  DIRS.forEach(d=>{const z=new THREE.Vector3().crossVectors(UP,d);BOLT_TH.forEach(t=>{const b=flangeBolt();b.position.copy(d).multiplyScalar(97).addScaledVector(UP,62.5*Math.sin(t)).addScaledVector(z,62.5*Math.cos(t));alongAxis(b,d);m.add(b);});});
+  // 03 seat rings: an SR38 band on the ball from Ø46 to Ø52, a 45° chamfer out to Ø62, the back face 48 from the centre. 11 a wave spring behind each, 48 to 64
+  const SEAT=[];for(let r=23;r<=26;r+=.5)SEAT.push([r,Math.sqrt(38*38-r*r)]);SEAT.push([31,32.71],[31,48],[23,48]);
+  DIRS.forEach(d=>{const r=turned(SEAT,mk({color:0xebe8e1,metalness:0,roughness:.55}),64),w=new THREE.Mesh(waveSpring(24,31,16),mk({color:0xc9ced4,metalness:.5,roughness:.45}));alongAxis(r,d);alongAxis(w,d);w.position.copy(d).multiplyScalar(48);m.add(r,w);});}
 function ball(m){ // 02 the ball, L-port facing +X and +Z
-  const g=new THREE.Group(),R=38,a=Math.asin(25/R),rim=Math.sqrt(R*R-625),s=cutSphere(R,144,96,[[1,0,0,a],[0,0,1,a]]);g.add(new THREE.Mesh(s.upper,steel),new THREE.Mesh(s.lower,steel));
+  const g=new THREE.Group(),R=38,a=Math.asin(25/R),rim=Math.sqrt(R*R-625),s=cutSphere(R,144,96,[[1,0,0,a],[0,0,1,a]]);g.add(new THREE.Mesh(slotted(s.upper,3.5,32),steel),new THREE.Mesh(s.lower,steel));
   const pm=mk({color:0x8d939b,roughness:.45,side:THREE.DoubleSide}),tube=new THREE.CylinderGeometry(25,25,rim,48,1,true);
   const tx=new THREE.Mesh(tube,pm);tx.rotation.z=H;tx.position.x=rim/2;const tz=new THREE.Mesh(tube,pm);tz.rotation.x=H;tz.position.z=rim/2;g.add(tx,tz);
   [V3(1,0,0),V3(0,0,1)].forEach(d=>{const lip=turned([[23.8,rim-1.6],[26.5,rim-1.6],[26.5,rim+.5],[23.8,rim+.5]],steel,64);alongAxis(lip,d);g.add(lip);});
-  const slot=new THREE.Mesh(new THREE.BoxGeometry(7,6,30),holeMat);slot.position.y=R-1.5;g.add(slot);m.add(g);return g;}
+  slotFaces(R,3.5,32,pm,g);m.add(g);return g;} // 7 wide, its floor 32 up
 function stemParts(m){ // 04 stem, 09 bonnet, 10 bonnet bolts, 05 packing, 06 gland nut, 07 lever, each at its assembled place
-  const stem=new THREE.Group(),sm=mk({color:0xbfc4ca,roughness:.34});m.add(stem);
-  const c=new THREE.Mesh(new THREE.CylinderGeometry(9,9,126,40),sm);c.position.y=93;const sq=new THREE.Mesh(new THREE.BoxGeometry(12,14,12),sm);sq.position.y=163;const tang=new THREE.Mesh(new THREE.BoxGeometry(6,10,24),sm);tang.position.y=31;stem.add(c,sq,tang);
-  const bonnet=new THREE.Group(),BN=[[9.5,88],[39.6,88],[39.6,100],[60,100],[60,114],[22,114],[22,140],[16,140],[16,118],[9.5,118]];m.add(bonnet);bonnet.add(turned(BN,steel,96));edges(BN,null,bonnet);
-  let bb=null;BOLT_TH.forEach(t=>{const b=bolt(30);b.position.set(50*Math.cos(t),114,50*Math.sin(t));m.add(b);bb=bb||b;});
-  [0,1,2].forEach(k=>{const p=turned([[9.5,0],[16,0],[16,5.4],[9.5,5.4]],mk({color:0xebe8e1,metalness:0,roughness:.6}),48);p.position.y=118.4+k*6;m.add(p);});
-  const nut=new THREE.Group(),n=new THREE.Mesh(new THREE.CylinderGeometry(21,21,12,6),steel);n.position.y=146;const top=new THREE.Mesh(new THREE.CircleGeometry(9.6,24),holeMat);top.rotation.x=-H;top.position.y=152.05;nut.add(n,top);m.add(nut);
+  const stem=new THREE.Group(),sm=mk({color:0xbfc4ca,roughness:.34,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});m.add(stem); // the offset: its top is flush with the lever's
+  const sq=new THREE.Mesh(new THREE.BoxGeometry(12,14,12),sm);sq.position.y=163;const tang=new THREE.Mesh(new THREE.BoxGeometry(6,10,24),sm);tang.position.y=38;stem.add(cyl(9,43,156,sm,40),sq,tang);
+  const bonnet=new THREE.Group(),BN=[[9.5,88],[39.97,88],[39.97,100],[60,100],[60,114],[22,114],[22,140],[16,140],[16,130],[14,130],[14,112],[9.5,112]];m.add(bonnet);bonnet.add(turned(BN,steel,96));edges(BN,null,bonnet);
+  let bb=null;BOLT_TH.forEach(t=>{const b=bonnetBolt();b.position.set(50*Math.cos(t),114,50*Math.sin(t));m.add(b);bb=bb||b;});
+  [0,1,2].forEach(k=>{const p=turned([[9,0],[14,0],[14,4],[9,4]],mk({color:0xebe8e1,metalness:0,roughness:.6}),48);p.position.y=112+k*4;m.add(p);});
+  const nut=new THREE.Group(),n=cyl(36/Math.sqrt(3),140,152,steel,6);const top=new THREE.Mesh(new THREE.CircleGeometry(9.6,24),holeMat);top.rotation.x=-H;top.position.y=152.05;nut.add(n,top,turned([[9.6,124],[13.75,124],[13.75,130],[16,130],[16,140],[9.6,140]],steel,48));m.add(nut); // hex 36 A/F, M32 spigot, plain nose on the packing
   const L=new THREE.Group();L.rotation.y=-135*PI/180;m.add(L);
-  const hub=new THREE.Mesh(new THREE.BoxGeometry(30,12,30),steel);hub.position.y=164;const bar=new THREE.Mesh(new THREE.BoxGeometry(150,6,22),steel);bar.position.set(88,166,0);
-  const grip=new THREE.Mesh(new THREE.CylinderGeometry(10,10,52,24),mk({color:0x1a1b1e,metalness:0,roughness:.62}));grip.rotation.z=H;grip.position.set(136,166,0);L.add(hub,bar,grip);
+  const hub=new THREE.Mesh(new THREE.BoxGeometry(30,14,30),steel);hub.position.y=163;const bar=new THREE.Mesh(new THREE.BoxGeometry(97,6,22),steel);bar.position.set(62.5,160,0);
+  const grip=new THREE.Mesh(new THREE.CylinderGeometry(10,10,52,24),mk({color:0x1a1b1e,metalness:0,roughness:.62}));grip.rotation.z=H;grip.position.set(137,160,0);L.add(hub,bar,grip); // the bar's last 52, 16 wide, is inside the grip
   return {stem,bonnet,bb,nut,L};}
 
 /* ---------- the four models: what to build, where its centre is and how big it is (mm, for the camera), and its dimensions in the form js/motion.js uses:
-   t the figure; obj the part; a, b two points on it (local), or c and r for one across the view; o/ov/od how far the line stands off and which way; s the side the figure prefers ---------- */
+   t the figure; obj the part; a, b two points on it (local), or c and r for one across the view; o/ov/od how far the line stands off and which way; s the side the figure prefers;
+   n the way its port faces: the same figure is true of the port opposite, so it is drawn on whichever of the two faces the reader; end: the figure sits past the line's end;
+   off: left out while the side facing that way has its back to the reader ---------- */
 const MODELS={
   valve:{c:45,R:190,build(m){body(m);ball(m);const s=stemParts(m);return [
-    {t:'178',obj:s.L,a:V3(-15,170,0),b:V3(163,170,0),o:'w',ov:V3(0,1,0),od:22,s:1},
-    {t:'A/F 36',obj:s.nut,c:V3(0,146,0),r:18.2,od:0,s:1},
+    {t:'163',obj:s.L,a:V3(0,170,0),b:V3(163,170,0),o:'w',ov:V3(0,1,0),od:22,s:1},
+    {t:'A/F 36',obj:s.nut,c:V3(0,146,0),r:18,od:0,s:1},
     {t:'Ø120 × 52',obj:s.bonnet,c:V3(0,100,0),r:60,o:'w',ov:V3(0,-1,0),od:13,s:1},
-    {t:'Ø120',obj:m,a:V3(0,60,120),b:V3(0,-60,120),o:'l',ov:V3(-1,0,0),od:60,s:-1},
-    {t:'Ø50 H7',obj:m,a:V3(-122,25,0),b:V3(-122,-25,0),od:0,s:1},
-    {t:'244',obj:m,a:V3(-122,-42,0),b:V3(122,-42,0),o:'l',ov:V3(0,-1,0),od:44,s:1},
-    {t:'M8 × 20',obj:m.userData.fb,a:V3(0,-20,0),b:V3(0,0,0),o:'w',ov:V3(0,1,0),od:13,s:1}];}},
+    {t:'Ø165',obj:m,a:V3(0,82.5,113),b:V3(0,-82.5,113),o:'l',ov:V3(-1,0,0),od:90,s:-1,n:V3(0,0,1)},
+    {t:'Ø50 H7',obj:m,a:V3(-115,25,0),b:V3(-115,-25,0),od:0,s:1,n:V3(-1,0,0)},
+    {t:'230',obj:m,a:V3(-115,-51,0),b:V3(115,-51,0),o:'l',ov:V3(0,-1,0),od:46,s:1},
+    {t:'M16',obj:m,a:V3(147,52.2,-44.2),b:V3(147,36.2,-44.2),od:0,s:1,n:V3(1,0,0)}];}},
   bonnet:{c:132,R:128,build(m){const s=stemParts(m);return [
-    {t:'178',obj:s.L,a:V3(-15,170,0),b:V3(163,170,0),o:'w',ov:V3(0,1,0),od:22,s:1},
-    {t:'A/F 36',obj:s.nut,c:V3(0,146,0),r:18.2,od:0,s:1},
+    {t:'163',obj:s.L,a:V3(0,170,0),b:V3(163,170,0),o:'w',ov:V3(0,1,0),od:22,s:1},
+    {t:'A/F 36',obj:s.nut,c:V3(0,146,0),r:18,od:0,s:1},
     {t:'Ø120 × 52',obj:s.bonnet,c:V3(0,100,0),r:60,o:'w',ov:V3(0,-1,0),od:13,s:1},
-    {t:'Ø18 × 144',obj:s.stem,a:V3(0,26,0),b:V3(0,170,0),o:'r',od:-24,s:-1},
+    {t:'Ø18 × 137',obj:s.stem,a:V3(0,33,0),b:V3(0,170,0),o:'r',od:-24,s:-1},
     {t:'M8 × 30',obj:s.bb,a:V3(0,-30,0),b:V3(0,0,0),o:'r',od:-13,s:-1}];}},
   ball:{c:2,R:50,build(m){const g=ball(m);return [
     {t:'SØ76',obj:g,c:V3(0,0,0),r:38,od:0,s:1},
     {t:'Ø50',obj:g,a:V3(28.6,25,0),b:V3(28.6,-25,0),od:0,s:1}];}},
-  flange:{c:0,R:74,build(m){ // the drawing's flange detail: axis along X so a turn shows face, edge and back; centred on its own middle
-    const g=new THREE.Group(),FL=[[25,0],[25,37],[42,37],[42,35],[60,35],[60,21],...fil.map(([r,a])=>[r,a-85]),[40,0]];alongAxis(g,V3(1,0,0));g.position.x=-18.5;m.add(g);
-    g.add(turned(FL,steel,128));edges(FL,null,g,128);holes(g,4.5,35.08);holes(g,4.5,20.92,true);return [
-    {t:'Ø120',obj:g,a:V3(-60,28,0),b:V3(60,28,0),o:'l',ov:V3(0,1,0),od:22,s:1},
-    {t:'14',obj:g,a:V3(60,21,0),b:V3(60,35,0),o:'l',ov:V3(1,0,0),od:16,s:1},
-    {t:'Ø50',obj:g,a:V3(-25,37,0),b:V3(25,37,0),od:0,s:1},
-    {t:'Ø80',obj:g,a:V3(-40,0,0),b:V3(40,0,0),o:'l',ov:V3(0,-1,0),od:14,s:1},
-    {t:'4× Ø9 · PCD 100',obj:g,a:V3(-35.36,37,-35.36),b:V3(35.36,37,35.36),od:0,s:1}];}}};
+  flange:{c:0,R:100,build(m){ // the drawing's flange detail, cut across the neck: axis along X so a turn shows face, edge and back; centred on its own middle
+    const g=new THREE.Group(),Z=86.25,FL=[[25,0],...FACE.map(([r,a])=>[r,a-Z]),[40,0]];alongAxis(g,V3(1,0,0));g.position.x=-14.4;m.add(g);
+    g.add(turned(FL,steel,128));edges(FL,null,g,128);holes(g,9,113.08-Z);holes(g,9,96.92-Z,true);return [
+    {t:'Ø165',obj:g,a:V3(-82.5,97-Z,0),b:V3(82.5,97-Z,0),o:'l',ov:V3(0,1,0),od:40,s:1},
+    {t:'18',obj:g,a:V3(82.5,97-Z,0),b:V3(82.5,115-Z,0),o:'l',ov:V3(1,0,0),od:16,s:1},
+    {t:'Ø50',obj:g,a:V3(-25,115-Z,0),b:V3(25,115-Z,0),od:0,s:1},
+    {t:'Ø80',obj:g,a:V3(-40,0,0),b:V3(40,0,0),o:'l',ov:V3(0,-1,0),od:14,s:1,off:V3(0,-1,0)},
+    {t:'4× Ø18 · PCD 125',obj:g,a:V3(-44.19,115-Z,-44.19),b:V3(44.19,115-Z,44.19),od:0,s:1,end:1}];}}};
 
 /* ---------- one card ---------- */
 const viewers=[],NS='http://www.w3.org/2000/svg';
 function viewer(card){
-  const def=MODELS[card.dataset.model],cv=card.querySelector('canvas'),lead=card.querySelector('.m-lead'),bal=card.querySelector('.m-bal'),grab=card.querySelector('.m-grab'),btn=card.querySelector('.m-dim'),box=cv.parentNode;
+  const def=MODELS[card.dataset.model],cv=card.querySelector('canvas'),lead=card.querySelector('.m-lead'),bal=card.querySelector('.m-bal'),grab=card.querySelector('.m-grab'),btn=card.querySelector('.m-dim'),tag=card.querySelector('.m-tag'),box=cv.parentNode;
   const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
   renderer.setClearColor(0x000000,0);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.outputColorSpace=THREE.SRGBColorSpace;
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(28,1,10,9000);
@@ -133,21 +156,23 @@ function viewer(card){
   function dims(){
     const scr=p=>{dP.copy(p).project(camera);return [(dP.x+1)/2*W,(1-dP.y)/2*Hh];},f=x=>x.toFixed(1);
     const set=(l,p,q)=>{l.setAttribute('x1',f(p[0]));l.setAttribute('y1',f(p[1]));l.setAttribute('x2',f(q[0]));l.setAttribute('y2',f(q[1]));};
-    const cw=6.8,lh=20,put=[];
+    const cw=6.8,lh=20,tw=tag?tag.offsetWidth:0,put=tw?[[tag.offsetLeft+tw/2,tag.offsetTop+tag.offsetHeight/2,tw]]:[]; // no figure lands on the card's own label
     DIMS.forEach(d=>{
       const off=()=>{d.el.classList.remove('on');d.g.classList.remove('on');};
       if(!v.dimOn)return off();
+      if(d.off&&dO.copy(d.off).transformDirection(d.obj.matrixWorld).dot(dP.copy(camera.position).normalize())<-.5)return off();
       if(d.r){dO.copy(d.c);d.obj.localToWorld(dO);dA.copy(dO).addScaledVector(right,-d.r);dB.copy(dO).addScaledVector(right,d.r);}
-      else{dA.copy(d.a);d.obj.localToWorld(dA);dB.copy(d.b);d.obj.localToWorld(dB);}
+      else{let k=1;if(d.n){dO.copy(d.n).transformDirection(d.obj.matrixWorld);k=dO.x*camera.position.x+dO.z*camera.position.z<0?-1:1;}
+        dA.copy(d.a);dB.copy(d.b);if(k<0){dA.x*=-1;dA.z*=-1;dB.x*=-1;dB.z*=-1;}d.obj.localToWorld(dA);d.obj.localToWorld(dB);d.k=k;}
       let a0=scr(dA),b0=scr(dB);
-      if(d.od){if(d.o==='r')dO.copy(right);else if(d.o==='w')dO.copy(d.ov);else dO.copy(d.ov).transformDirection(d.obj.matrixWorld);dA.addScaledVector(dO,d.od);dB.addScaledVector(dO,d.od);}
+      if(d.od){if(d.o==='r')dO.copy(right);else if(d.o==='w')dO.copy(d.ov);else dO.copy(d.ov).multiplyScalar(d.k||1).transformDirection(d.obj.matrixWorld);dA.addScaledVector(dO,d.od);dB.addScaledVector(dO,d.od);}
       let a=scr(dA),b=scr(dB);
       if(d.s<0&&d.r){let t=a;a=b;b=t;t=a0;a0=b0;b0=t;}
       const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
       if(len<9)return off(); // seen end on
       const tx=dx/len,ty=dy/len,w=d.t.length*cw+14,along=Math.abs(tx)*w+Math.abs(ty)*lh;
       let lx,ly;const out=len<30;
-      const beside=!(d.r&&!d.od)&&(Math.abs(ty)>.6||len>=along+22);
+      const beside=!d.end&&!(d.r&&!d.od)&&(Math.abs(ty)>.6||len>=along+22);
       if(beside){let nx=-ty,ny=tx;const px=d.od?a[0]-a0[0]:d.s,py=d.od?a[1]-a0[1]:-.2;if(nx*px+ny*py<0){nx=-nx;ny=-ny;}
         const k=(Math.abs(nx)*w+Math.abs(ny)*lh)/2+5;lx=(a[0]+b[0])/2+nx*k;ly=(a[1]+b[1])/2+ny*k;}
       else{const k=along/2+(out?15:7);lx=b[0]+tx*k;ly=b[1]+ty*k;}
