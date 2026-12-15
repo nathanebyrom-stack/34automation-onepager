@@ -1,0 +1,130 @@
+/* 3D product model quote (/models/quote/): the form, set out like a drawing's parts sheet: a numbered title on the left, its fields on a ruled plate on the right.
+   Uses the site's own tokens (site.css), so Night and Day come for free, and the live valve's styles from models.css. Script: js/quote.js. */
+.page.quote .wrap{max-width:1180px}
+.q-top{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;margin-bottom:clamp(44px,6vw,84px)}
+.q-intro .lbl a{color:inherit;text-decoration:none}
+.q-intro .lbl a:hover{color:var(--silver)}
+.quote .q-intro .h2{font-size:clamp(27px,4vw,48px);line-height:1.02;margin:18px 0 24px}
+.q-demo{gap:12px}
+.q-demo .m-tools{flex-direction:row;align-items:center;justify-content:space-between}
+.quote .m-dim[aria-pressed="true"]{background:var(--gold-fill);border-color:var(--gold-fill)} /* dark ink needs the bright gold behind it: in Day, models.css's --gold is the deep one */
+.quote a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* the sheet */
+.q{position:relative}
+.q-req{font-size:14px;color:var(--steel);margin-bottom:16px}
+.q-req b{color:var(--gold)}
+.q-s{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px clamp(24px,4vw,56px);padding-block:clamp(28px,3.6vw,44px);border-top:1px solid var(--edge)}
+.q-h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-content:start;align-items:baseline}
+.q-n{font:500 13px/1 var(--f-mono);letter-spacing:.08em;color:var(--gold-ink);background:var(--gold-fill);padding:6px 8px;align-self:start}
+.q-h .h3{font-size:clamp(19px,1.7vw,22px);padding-top:1px}
+.q-h p{grid-column:2;color:var(--steel);font-size:15px;line-height:1.5;max-width:40ch}
+.q-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--edge);border:1px solid var(--edge);min-width:0}
+.q-f{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;border:0;padding:18px 20px 20px;background:var(--plate);transition:background .2s}
+.q-f:focus-within{background:var(--field-hi)}
+.q-f.w{grid-column:1/-1}
+.q-f>label,.q-f>legend{font-size:15px;font-weight:600;line-height:1.35;color:var(--silver)}
+.q-f>legend{float:left;width:100%;padding:0}
+.q-f label i{font-style:normal;color:var(--gold)}
+.q-f>label>span,.q-f>legend>span{font-weight:400;font-size:13px;color:var(--steel);margin-left:6px;white-space:nowrap;display:inline-block}
+.q-hint{font-size:13.5px;line-height:1.45;color:var(--steel)}
+/* text boxes sit on a ruled line at the foot of their cell, so a hint beside one never knocks its neighbour out of line */
+.q-f>input,.q-f>textarea{width:100%;min-height:40px;margin-top:auto;padding:6px 0;background:transparent;border:0;border-bottom:1px solid var(--steel);border-radius:0;color:var(--silver);font:16px/1.5 var(--f-body);outline:none;-webkit-appearance:none;appearance:none}
+.q-f>textarea{resize:vertical;min-height:84px}
+.q-f>input:hover,.q-f>textarea:hover{border-bottom-color:var(--silver)}
+.q-f>input:focus,.q-f>textarea:focus{border-bottom-color:var(--gold);box-shadow:0 1px 0 var(--gold)}
+.q-f.bad{box-shadow:inset 3px 0 0 var(--err)}
+.q-f.bad>input,.q-f.bad>textarea{border-bottom-color:var(--err)}
+.q-e{font-size:14px;line-height:1.45;font-weight:500;color:var(--err)}
+
+/* file boxes: the real file input covers the whole box, invisible, so clicking, tabbing to it and dropping on it are all the browser's own */
+.q-drop{position:relative;margin-top:8px;border:1px dashed var(--steel);transition:border-color .2s,background .2s}
+.q-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.q-drop span{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-height:76px;padding:14px;text-align:center;font-size:15px;line-height:1.35}
+.q-drop svg{width:20px;height:20px;color:var(--gold);flex:none}
+.q-drop b{font-weight:600;color:var(--silver);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px}
+.q-drop em{font-style:normal;color:var(--steel)}
+.q-drop:hover,.q-drop.over{border-color:var(--gold);background:rgba(var(--gold-rgb),.08)}
+.q-drop.over{border-style:solid}
+.q-drop:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:3px}
+.bad .q-drop{border-color:var(--err)}
+@media (hover:none){.q-drop em{display:none}}
+.q-files{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.q-files:empty{display:none}
+.q-files li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--edge)}
+.q-files li:last-child{border-bottom:0;padding-bottom:0}
+.q-th{width:48px;height:48px;display:grid;place-items:center;overflow:hidden;background:rgba(var(--line),.08);font:500 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--steel)}
+.q-th canvas{display:block;width:100%;height:100%;object-fit:cover}
+.q-nm{min-width:0;font-size:14px;line-height:1.4;color:var(--silver)}
+.q-nm b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-nm span{color:var(--steel);font-size:13px;font-variant-numeric:tabular-nums}
+.q-rm{min-height:44px;padding:0 4px;margin:0;background:none;border:0;color:var(--silver);font:500 14px/1 var(--f-body);text-decoration:underline;text-decoration-color:var(--steel);text-underline-offset:4px;cursor:pointer}
+.q-rm:hover{color:var(--gold);text-decoration-color:currentColor}
+.q-total{gap:10px;padding-block:14px 16px}
+.q-total p{font-size:13.5px;color:var(--steel);font-variant-numeric:tabular-nums}
+.q-total i{display:block;height:3px;background:rgba(var(--line),.14)}
+.q-total i b,.q-bar b{display:block;height:100%;width:100%;background:var(--gold-fill);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.q-total.bad p{color:var(--err);font-weight:500}
+.q-total.bad i b{background:var(--err)}
+
+/* pick-any and pick-one boxes */
+.q-opts{clear:both;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
+.q-opts.r{grid-template-columns:repeat(3,minmax(0,1fr))}
+.q-opts label{position:relative;display:block;cursor:pointer}
+.q-opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.q-opts span{display:flex;align-items:center;gap:10px;height:100%;min-height:50px;padding:10px 14px;border:1px solid var(--steel);font-size:15px;line-height:1.25;color:var(--silver);transition:background .2s,border-color .2s,color .2s}
+.q-opts span::before,.q-tick i{content:"";flex:none;width:18px;height:18px;border:1.5px solid var(--steel);background:center/14px no-repeat}
+.q-opts.r span::before{border-radius:50%}
+.q-opts label:hover span{border-color:var(--gold)}
+.q-opts input:checked+span{border-color:var(--gold);background:rgba(var(--gold-rgb),.14)}
+.q-opts input:checked+span::before,.q-tick input:checked+i{border-color:var(--gold-fill);background-color:var(--gold-fill);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%230E0F11' stroke-width='2.2'%3E%3Cpath d='M2.5 7.4 5.6 10.4 11.5 3.8'/%3E%3C/svg%3E")}
+.q-opts.r input:checked+span::before{background-image:radial-gradient(circle,#0E0F11 0 3.5px,transparent 4px);background-size:100%}
+.q-opts input:focus-visible+span,.q-tick input:focus-visible+i{outline:2px solid var(--gold);outline-offset:3px}
+
+/* sign-off */
+.q-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.q-end{display:grid;gap:16px;margin-top:24px}
+.q-tick{position:relative;display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;align-items:start;font-size:15px;line-height:1.5;cursor:pointer;padding-block:4px}
+.q-tick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.q-tick i{margin-top:2px}
+.q-priv{font-size:14.5px;line-height:1.55;color:var(--steel);max-width:70ch}
+.q-priv a{white-space:nowrap}
+.q-priv a,.q-msg a,.q-off a,.q-done a{color:var(--silver);text-decoration-color:var(--gold);text-underline-offset:3px}
+.q-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.q-go .btn{cursor:pointer;padding:18px 28px;font-size:15px}
+.q-go .btn[disabled]{opacity:.6;cursor:wait}
+.q-go .btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.q-price{font-size:15px;color:var(--silver)}
+.q-bar{height:3px;max-width:420px;background:rgba(var(--line),.14)}
+.q-msg{font-size:15px;line-height:1.5;color:var(--steel);min-height:1.5em;max-width:60ch}
+.q-msg.err{color:var(--err);font-weight:500}
+
+/* what needs fixing, at the top of the form. Focus lands here, under the sticky header */
+.q-sum,.q-done{border:1px solid var(--edge);border-left:4px solid var(--err);background:var(--plate);padding:20px 24px 22px;margin-bottom:24px;scroll-margin-top:96px}
+.q-sum:focus,.q-done:focus{outline:none}
+.q-sum:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.q-sum ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.q-sum a{color:var(--err);font-weight:500;text-underline-offset:3px;display:inline-block;padding-block:2px}
+.q-sum .ok a{color:var(--steel);text-decoration:line-through;font-weight:400}
+.q-sum.ok{border-left-color:var(--gold-fill)}
+.q-f{scroll-margin-top:96px}
+.q-f>input,.q-f>textarea,.q-drop input{scroll-margin:150px 0 40px}
+.q-done{border-left-color:var(--gold-fill);padding:clamp(28px,4vw,48px);margin:0;display:grid;gap:14px;max-width:760px}
+.q-done p{color:var(--steel);max-width:56ch;overflow-wrap:anywhere}
+.q-done p b{color:var(--silver);font-weight:500}
+
+/* no scripts: the files couldn't be checked or the spam test run, so the form gives way to an email address */
+.q-off{border:1px solid var(--edge);border-left:4px solid var(--gold-fill);background:var(--plate);padding:24px;font-size:17px;max-width:760px}
+.js .q-off{display:none}
+html:not(.js) .q,html:not(.js) .q-demo{display:none}
+
+@media (max-width:999px){.q-top{grid-template-columns:minmax(0,1fr)}.q-demo{display:none}.q-intro{max-width:720px}.q-s{grid-template-columns:minmax(0,1fr)}.q-h p{max-width:60ch}}
+@media (max-width:640px){
+  .q-g{grid-template-columns:minmax(0,1fr)}
+  .q-f{padding:16px 16px 18px}
+  .q-opts,.q-opts.r{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .q-opts span{padding:10px 12px;gap:9px}
+  .q-go .btn{width:100%;justify-content:center}
+}
+@media (max-width:359px){.q-opts,.q-opts.r{grid-template-columns:minmax(0,1fr)}}
+@media (forced-colors:active){.q-opts input:checked+span{border-width:3px}.q-total i b,.q-bar b{background:Highlight}}

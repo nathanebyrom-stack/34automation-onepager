@@ -37,5 +37,6 @@ html:not(.js) .m-off,.m-card.off .m-off{display:grid}
 .m-close{margin-top:clamp(44px,6vw,80px);padding-top:clamp(28px,4vw,44px);border-top:1px solid var(--edge);display:grid;gap:18px;justify-items:start}
 .m-close p{margin:0;font-family:var(--f-disp);font-stretch:112%;font-weight:700;text-transform:uppercase;font-size:clamp(18px,1.7vw,24px);line-height:1.15;letter-spacing:.01em;color:var(--silver)}
 .m-close p em{font-style:normal;color:var(--gold);display:block}
+.m-acts{display:flex;flex-wrap:wrap;gap:12px}
 @media (max-width:820px){.m-grid{grid-template-columns:1fr}}
 @media (max-width:480px){.m-meta{grid-template-columns:1fr}.m-tools{flex-direction:row;align-items:center;justify-content:space-between;width:100%}.m-dim{min-height:44px}}

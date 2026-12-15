@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>3D product model quote | 34 Automation</title>
+<meta name="description" content="Send us your product and the details a buyer asks about. We'll quote for a 3D model that can show the parts, the sizes and how it goes together.">
+<!--QUOTE_ROBOTS-->
+<link rel="canonical" href="{{SITE_URL}}/models/quote/">
+<meta name="theme-color" content="#0E0F11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECEEF0" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/site.css?v={{BUILD}}">
+<link rel="stylesheet" href="/css/models.css?v={{BUILD}}">
+<link rel="stylesheet" href="/css/quote.css?v={{BUILD}}">
+<script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('34-theme'),h=document.documentElement;if(t==='starlight'){t='dark';if(h.hasAttribute('data-sl'))h.classList.add('starlight')}if(t==='light'||t==='dark')h.setAttribute('data-theme',t)}catch(e){}try{var c=navigator.connection||{};if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!c.saveData&&!/(^|-)2g$/.test(c.effectiveType||''))document.documentElement.classList.add('film')}catch(e){}</script>
+</head>
+<body>
+<header class="hdr on">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="34 Automation, home"><img class="ln" src="/img/logo.svg" alt="34 Automation" width="220" height="32"><img class="ld" src="/img/logo-day.svg" alt="34 Automation" width="220" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a class="ca" href="/clients/"><span class="long">Client area</span><span class="short">Clients</span></a>
+      <a class="btn" href="/#contact">Contact us</a>
+    </nav>
+    <div class="mode" role="group" aria-label="Colour theme">
+      <button type="button" id="mNight" data-mode="dark" aria-pressed="false" aria-label="Night"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M7.5 1a5 5 0 1 0 3.5 8.6A4.2 4.2 0 0 1 7.5 1z"/></svg><span class="t">Night</span></button>
+      <button type="button" id="mDay" data-mode="light" aria-pressed="false" aria-label="Day"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="6" cy="6" r="2.4"/><path d="M6 .6v1.6M6 9.8v1.6M.6 6h1.6M9.8 6h1.6M2.2 2.2l1.1 1.1M8.7 8.7l1.1 1.1M2.2 9.8l1.1-1.1M8.7 3.3l1.1-1.1"/></svg><span class="t">Day</span></button>
+    </div>
+  </div>
+</header>
+<main class="page quote" id="main">
+  <div class="wrap">
+    <div class="q-top">
+      <div class="q-intro">
+        <p class="lbl"><a href="/models/">3D product model</a> <b>·</b> Quote</p>
+        <h1 class="h2">{{QUOTE_HEADLINE}}</h1>
+        <p class="lede">Send us your product and the details below. We'll quote for a 3D model that can show a buyer the parts, the sizes and how it goes together, so that call doesn't need to happen.</p>
+      </div>
+      <div class="m-card q-demo" data-model="valve">
+        <div class="m-view night">
+          <span class="lbl m-tag">34A-0100 <b>/</b> Valve assy</span>
+          <canvas aria-hidden="true"></canvas>
+          <svg class="m-lead" aria-hidden="true" focusable="false"></svg>
+          <div class="m-bal" aria-hidden="true"></div>
+          <div class="m-grab" tabindex="0" role="slider" aria-label="Turn the 3D valve" aria-valuemin="0" aria-valuemax="360" aria-valuenow="34" aria-valuetext="34 degrees"></div>
+          <p class="m-off">This model needs a browser with 3D graphics (WebGL) switched on.</p>
+        </div>
+        <div class="m-tools"><button type="button" class="m-dim" aria-pressed="false"><svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 1v10M21 1v10M3 6h16M6.5 3 3 6l3.5 3M15.5 3 19 6l-3.5 3"/></svg><span>Dimensions</span></button><span class="m-hint">Drag to turn</span></div>
+      </div>
+    </div>
+
+    <div class="q-off" id="qOff">
+      <p>This form needs JavaScript, which is switched off in your browser. Please email <a href="mailto:{{PUBLIC_EMAIL}}?subject=3D%20product%20model%20quote">{{PUBLIC_EMAIL}}</a> instead, with your photos attached.</p>
+    </div>
+
+    <form class="q" id="q" action="/api/quote" method="post" enctype="multipart/form-data" novalidate>
+      <div class="q-sum" id="qSum" role="group" aria-labelledby="qSumT" tabindex="-1" hidden></div>
+      <p class="q-req">Fields marked <b>*</b> are required.</p>
+
+      <section class="q-s" aria-labelledby="q-h1">
+        <div class="q-h"><span class="q-n" aria-hidden="true">01</span><h2 class="h3" id="q-h1">Your product</h2></div>
+        <div class="q-g">
+          <div class="q-f" data-f="product">
+            <label for="q-product">Product name <i>*</i></label>
+            <input id="q-product" name="product" required autocomplete="off">
+            <p class="q-e" id="q-product-e" hidden></p>
+          </div>
+          <div class="q-f" data-f="does">
+            <label for="q-does">What it does <i>*</i> <span>One line</span></label>
+            <input id="q-does" name="does" required autocomplete="off">
+            <p class="q-e" id="q-does-e" hidden></p>
+          </div>
+          <div class="q-f" data-f="photos">
+            <label for="q-photos">Photos <i>*</i></label>
+            <p class="q-hint" id="q-photos-h">JPG or PNG. Up to {{QUOTE_PHOTOS}} photos, {{QUOTE_FILE_MB}} MB each.</p>
+            <div class="q-drop"><input type="file" id="q-photos" name="photos" accept="{{QUOTE_PHOTO_TYPES}}" multiple required aria-describedby="q-photos-h"><span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13.5V3M5.8 7 10 2.8 14.2 7M2.5 12.5v4.7h15v-4.7"/></svg><b>Choose photos</b><em>or drop them here</em></span></div>
+            <p class="q-e" id="q-photos-e" hidden></p>
+            <ul class="q-files" id="q-photos-l" aria-label="Photos added"></ul>
+          </div>
+          <div class="q-f" data-f="drawing">
+            <label for="q-drawing">Engineering drawing <span>Optional</span></label>
+            <p class="q-hint" id="q-drawing-h">PDF, DWG, DXF or STEP. One file, up to {{QUOTE_FILE_MB}} MB.</p>
+            <div class="q-drop"><input type="file" id="q-drawing" name="drawing" accept="{{QUOTE_DRAWING_TYPES}}" aria-describedby="q-drawing-h"><span aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13.5V3M5.8 7 10 2.8 14.2 7M2.5 12.5v4.7h15v-4.7"/></svg><b>Choose a drawing</b><em>or drop it here</em></span></div>
+            <p class="q-e" id="q-drawing-e" hidden></p>
+            <ul class="q-files" id="q-drawing-l" aria-label="Drawing added"></ul>
+          </div>
+          <div class="q-f w q-total" id="qTotal"><p><span id="qTotalT">0 MB of {{QUOTE_TOTAL_MB}} MB used</span></p><p class="vh" id="qLive" role="status" aria-live="polite"></p><i aria-hidden="true"><b id="qTotalB"></b></i></div>
+        </div>
+      </section>
+
+      <section class="q-s" aria-labelledby="q-h2">
+        <div class="q-h"><span class="q-n" aria-hidden="true">02</span><h2 class="h3" id="q-h2">The detail a buyer asks about</h2><p>If it's all on the drawing, just say so. We'll take it from there.</p></div>
+        <div class="q-g">
+          <div class="q-f w" data-f="parts">
+            <label for="q-parts">Full parts list <span>Optional</span></label>
+            <p class="q-hint" id="q-parts-h">Part, quantity and material, one part to a line.</p>
+            <textarea id="q-parts" name="parts" rows="5" aria-describedby="q-parts-h"></textarea>
+            <p class="q-e" id="q-parts-e" hidden></p>
+          </div>
+          <div class="q-f w" data-f="measurements">
+            <label for="q-measurements">Key measurements <span>Optional</span></label>
+            <p class="q-hint" id="q-measurements-h">From the drawing, with the units.</p>
+            <textarea id="q-measurements" name="measurements" rows="3" aria-describedby="q-measurements-h"></textarea>
+            <p class="q-e" id="q-measurements-e" hidden></p>
+          </div>
+          <div class="q-f" data-f="threads">
+            <label for="q-threads">Thread sizes <span>Optional</span></label>
+            <input id="q-threads" name="threads" autocomplete="off">
+            <p class="q-e" id="q-threads-e" hidden></p>
+          </div>
+          <div class="q-f" data-f="materials">
+            <label for="q-materials">Materials and finish <span>Optional</span></label>
+            <input id="q-materials" name="materials" autocomplete="off">
+            <p class="q-e" id="q-materials-e" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="q-s" aria-labelledby="q-h3">
+        <div class="q-h"><span class="q-n" aria-hidden="true">03</span><h2 class="h3" id="q-h3">What you'd like</h2></div>
+        <div class="q-g">
+          <fieldset class="q-f w">
+            <legend>What should the model show? <span>Optional, pick any</span></legend>
+            <div class="q-opts">
+              <label><input type="checkbox" name="show" value="Turn and zoom"><span>Turn and zoom</span></label>
+              <label><input type="checkbox" name="show" value="Dimensions"><span>Dimensions</span></label>
+              <label><input type="checkbox" name="show" value="Assembly sequence"><span>Assembly sequence</span></label>
+              <label><input type="checkbox" name="show" value="Parts list"><span>Parts list</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="q-f w">
+            <legend>Where will it be used? <span>Optional, pick one</span></legend>
+            <div class="q-opts r">
+              <label><input type="radio" name="use" value="Website"><span>Website</span></label>
+              <label><input type="radio" name="use" value="Social media"><span>Social media</span></label>
+              <label><input type="radio" name="use" value="Both"><span>Both</span></label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="q-s" aria-labelledby="q-h4">
+        <div class="q-h"><span class="q-n" aria-hidden="true">04</span><h2 class="h3" id="q-h4">Your details</h2></div>
+        <div>
+          <div class="q-g">
+            <div class="q-f" data-f="name">
+              <label for="q-name">Name <i>*</i></label>
+              <input id="q-name" name="name" required autocomplete="name">
+              <p class="q-e" id="q-name-e" hidden></p>
+            </div>
+            <div class="q-f" data-f="company">
+              <label for="q-company">Company <i>*</i></label>
+              <input id="q-company" name="company" required autocomplete="organization">
+              <p class="q-e" id="q-company-e" hidden></p>
+            </div>
+            <div class="q-f" data-f="email">
+              <label for="q-email">Email <i>*</i></label>
+              <input id="q-email" name="email" type="email" inputmode="email" required autocomplete="email">
+              <p class="q-e" id="q-email-e" hidden></p>
+            </div>
+            <div class="q-f" data-f="phone">
+              <label for="q-phone">Phone <span>Optional</span></label>
+              <input id="q-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel">
+              <p class="q-e" id="q-phone-e" hidden></p>
+            </div>
+          </div>
+          <div class="q-hp" aria-hidden="true"><label for="q-web">Leave this empty</label><input id="q-web" name="website" tabindex="-1" autocomplete="off"></div>
+          <div class="q-end">
+            <!--QUOTE_GALLERY-->
+            <p class="q-priv">{{QUOTE_PRIVACY}} <a href="/privacy/">Privacy notice</a>.</p>
+            <div class="q-go">
+              <button class="btn solid" type="submit" id="qBtn">Get my quote <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button>
+              <!--QUOTE_PRICE-->
+            </div>
+            <div class="q-ts" id="qTs"></div>
+            <div class="q-bar" id="qBar" aria-hidden="true" hidden><b></b></div>
+            <p class="q-msg" id="qMsg" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+    </form>
+  </div>
+</main>
+<footer class="ft">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="34 Automation, home"><img class="ln" src="/img/logo.svg" alt="34 Automation" width="180" height="26"><img class="ld" src="/img/logo-day.svg" alt="34 Automation" width="180" height="26"></a>
+    <nav aria-label="Footer">
+      <a href="/#offer">Services</a><a href="/#services">Automations</a><a href="/news/">News</a><a href="/#reviews">Reviews</a><a href="/#report">Website report</a><a href="/#contact">Contact</a><a href="/clients/">Client area</a><a href="/privacy/">Privacy</a>
+    </nav>
+    <ul class="soc">
+      <li><a href="{{LINKEDIN_URL}}" target="_blank" rel="noopener noreferrer" aria-label="34 Automation on LinkedIn (opens in a new tab)"><svg class="li" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="2.5" width="19" height="19" fill="#fff"/><path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span>LinkedIn</span></a></li>
+      <li><a href="{{INSTAGRAM_URL}}" target="_blank" rel="noopener noreferrer" aria-label="34 Automation on Instagram (opens in a new tab)"><svg class="ig" viewBox="0 0 24 24" fill="url(#igGrad)" fill-rule="evenodd" aria-hidden="true" focusable="false"><defs><radialGradient id="igGrad" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#FDF497"/><stop offset=".05" stop-color="#FDF497"/><stop offset=".45" stop-color="#FD5949"/><stop offset=".6" stop-color="#D6249F"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.25-3.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z"/></svg><span>Instagram</span></a></li>
+    </ul>
+    <p class="co">{{LEGAL_LINE}} Email <a href="mailto:{{PUBLIC_EMAIL}}">{{PUBLIC_EMAIL}}</a>. Call <a class="tel" href="tel:{{PUBLIC_PHONE_TEL}}">{{PUBLIC_PHONE}}</a>.</p>
+    <div class="legal"><span>© {{YEAR}} 34 Automation</span><span>Sheet 1 of 1 · Rev A · Drawn by 34</span></div>
+  </div>
+</footer>
+<script src="/js/theme.js?v={{BUILD}}" defer></script>
+<script src="/js/menu.js?v={{BUILD}}" defer></script>
+<script type="module" src="/js/quote.js?v={{BUILD}}"></script>
+</body>
+</html>

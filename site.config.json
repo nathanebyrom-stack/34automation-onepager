@@ -18,5 +18,13 @@
   "reportEmail": "jenny@34automation.co.uk",
   "reviewsSummary": false,
   "_reviews": "reviewsSummary: false (Edie HOLD, 11 Nov). true would show the review count and average above published reviews when there is at least one. Published reviews live in public/reviews.json.",
-  "signInApi": "https://faaraefaigsngvuuvsyv.supabase.co/functions/v1/brand-builder"
+  "signInApi": "https://faaraefaigsngvuuvsyv.supabase.co/functions/v1/brand-builder",
+  "_quote": "The 3D model quote form, /models/quote/. enabled: false takes away the page, its link on /models/, its sitemap entry and /api/quote. headline: the page's heading. priceLine: shown by the button, empty = no line. privacyLine: shown by the button; while it is empty or still says [PLACEHOLDER ...] the page is noindex and the production build refuses to run. galleryOptIn: the words beside the unticked gallery box, empty = no box; a [PLACEHOLDER ...] here also stops production. File limits: public/js/quote-rules.js.",
+  "quote": {
+    "enabled": true,
+    "headline": "Ever been on a 10-minute call about the bore size of a valve?",
+    "priceLine": "",
+    "privacyLine": "[PLACEHOLDER: privacy wording for product details and uploaded files goes here]",
+    "galleryOptIn": "[PLACEHOLDER: gallery permission wording goes here]"
+  }
 }

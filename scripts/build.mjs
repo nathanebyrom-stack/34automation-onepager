@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { join, extname } from "node:path";
 import { mkdirSync } from "node:fs";
 import { loadPosts, homeStrip, listPage, postPage, fill } from "./news.mjs";
+import { LIMITS, EXT, unwritten } from "../public/js/quote-rules.js";
 
 const c = JSON.parse(readFileSync("site.config.json", "utf8"));
 const prod = process.env.CF_PAGES_BRANCH === "main" || process.env.STRICT === "1";
@@ -26,6 +27,16 @@ if (badSocial.length) {
     console.error(`\n✖ site.config.json: publicPhone ("${c.publicPhone || ""}") and publicPhoneIntl ("${c.publicPhoneIntl || ""}") must be the same UK number, e.g. "07944 329668" and "+44 7944 329668".\n`);
     process.exit(1);
   }
+}
+// 3D model quote form (/models/quote/): it takes clients' drawings, so it can't go live while its privacy wording is unwritten.
+// An empty galleryOptIn is fine (no box on the page); one that still holds placeholder text is not.
+const quote = { enabled: false, headline: "", priceLine: "", privacyLine: "", galleryOptIn: "", ...c.quote };
+const quoteGaps = !quote.enabled ? [] : [unwritten(quote.headline) && "quote.headline", unwritten(quote.privacyLine) && "quote.privacyLine",
+  quote.galleryOptIn.trim() && unwritten(quote.galleryOptIn) && "quote.galleryOptIn", quote.priceLine.trim() && unwritten(quote.priceLine) && "quote.priceLine"].filter(Boolean);
+if (quoteGaps.length) {
+  console.error(`\n${prod ? "✖" : "⚠"} The 3D model quote form is switched on, but site.config.json still has no final wording for: ${quoteGaps.join(", ")}.` +
+    (prod ? ` Production build stopped. Fill it in, or set quote.enabled to false to leave the form off the site.\n` : ` Fine for a preview (the page is marked noindex); the production build will refuse to run.\n`));
+  if (prod) process.exit(1);
 }
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const name = c.legalName || "⚠ COMPANY NAME MISSING";
@@ -53,6 +64,21 @@ const vals = {
   UPDATED: c.privacyUpdated,
   REPORT_EMAIL: c.reportEmail || c.publicEmail,
   SIGNIN_API: c.signInApi,
+  QUOTE_HEADLINE: quote.headline,
+  QUOTE_PRIVACY: quote.privacyLine,
+  QUOTE_PHOTOS: String(LIMITS.photos),
+  QUOTE_FILE_MB: String(LIMITS.fileBytes / 1024 / 1024),
+  QUOTE_TOTAL_MB: String(LIMITS.totalBytes / 1024 / 1024),
+  QUOTE_PHOTO_TYPES: EXT.photos.map((x) => "." + x).join(",") + ",image/jpeg,image/png", // with the image types named, an iPhone hands over a JPG rather than HEIC
+  QUOTE_DRAWING_TYPES: EXT.drawing.map((x) => "." + x).join(","),
+};
+// The quote form's switchable pieces: each marker in the HTML becomes its piece, or nothing.
+const ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';
+const quoteBits = {
+  "<!--QUOTE_LINK-->": quote.enabled ? `<a class="btn" href="/models/quote/">Get a quote ${ARROW}</a>` : "",
+  "<!--QUOTE_ROBOTS-->": quoteGaps.length ? '<meta name="robots" content="noindex">' : "",
+  "<!--QUOTE_PRICE-->": quote.priceLine.trim() ? `<p class="q-price">${esc(quote.priceLine.trim())}</p>` : "",
+  "<!--QUOTE_GALLERY-->": quote.galleryOptIn.trim() ? `<label class="q-tick"><input type="checkbox" name="gallery" value="yes"><i aria-hidden="true"></i><span>${esc(quote.galleryOptIn.trim())}</span></label>` : "",
 };
 
 // Published reviews: public/reviews.json, rendered into the home page at build time (no layout shift, works without JS).
@@ -101,6 +127,7 @@ const posts = loadPosts(); // content/news/*.md (scripts/news.mjs); a broken pos
 
 rmSync("dist", { recursive: true, force: true });
 cpSync("public", "dist", { recursive: true });
+if (!quote.enabled) for (const p of ["models/quote", "js/quote.js", "js/quote-rules.js", "css/quote.css"]) rmSync(join("dist", p), { recursive: true, force: true });
 const TEXT = new Set([".html", ".xml", ".txt", ".webmanifest", ".json"]);
 let left = [];
 (function walk(dir) {
@@ -115,6 +142,7 @@ let left = [];
     if (rest) left.push(`${p}: ${[...new Set(rest)].join(" ")}`);
     if (s.includes("<!--REVIEWS-->")) s = s.replace("<!--REVIEWS-->", reviewsHtml()); // after the placeholders, so a review can't inject one
     if (s.includes("<!--NEWS-->")) s = s.replace("<!--NEWS-->", () => homeStrip(posts)); // same reason: after the placeholders
+    for (const [k, v] of Object.entries(quoteBits)) if (s.includes(k)) s = s.replace(k, () => v);
     writeFileSync(p, s);
   }
 })("dist");
@@ -129,6 +157,7 @@ if (left.length) { console.error("✖ Unfilled placeholders:\n" + left.join("\n"
   write(listPage(posts, site));
   for (const p of posts) write(postPage(p, posts, site));
   const urls = [`  <url><loc>${site}/news/</loc>${posts[0] ? `<lastmod>${posts[0].date}</lastmod>` : ""}</url>`, ...posts.map((p) => `  <url><loc>${site}/news/${p.slug}/</loc><lastmod>${p.date}</lastmod></url>`)];
+  if (quote.enabled && !quoteGaps.length) urls.unshift(`  <url><loc>${site}/models/quote/</loc></url>`); // not while it's noindex
   const sm = readFileSync("dist/sitemap.xml", "utf8");
   writeFileSync("dist/sitemap.xml", sm.replace("</urlset>", urls.join("\n") + "\n</urlset>"));
 }
