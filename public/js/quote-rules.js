@@ -39,5 +39,7 @@ export function realType(field, name, head) {
   if (field === "photos") return type === "jpg" || type === "png" ? type : "";
   return type === (ext === "stp" ? "step" : ext) ? type : "";
 }
-// Config wording that isn't final: empty, holding a [square bracket] of any kind, or saying placeholder, TBC, TBD, TBA or TODO. The build's production gate uses this.
-export const unwritten = (s) => !String(s || "").trim() || /[[\]]|\b(?:placeholder|tbc|tbd|tba|todo)\b/i.test(String(s));
+// Wording that isn't final: the first sign of it, or "". Signs: a [square bracket] of any kind, or placeholder, TBC, TBD, TBA, TODO, XXX, "to be confirmed", "draft wording".
+// The build's production gate runs this over the form's wording and the privacy notice. It can't catch everything: someone still reads the final words.
+export const unfinished = (s) => (/\[[^\]]{0,60}\]?|\]|\b(?:placeholders?|tbc|tbd|tba|todo|x{3,}|to\s+be\s+confirmed|draft\s+wording)\b/i.exec(String(s || "")) || [""])[0];
+export const unwritten = (s) => !String(s || "").trim() || !!unfinished(s); // the same, or empty

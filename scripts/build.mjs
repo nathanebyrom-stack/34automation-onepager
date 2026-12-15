@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { join, extname } from "node:path";
 import { mkdirSync } from "node:fs";
 import { loadPosts, homeStrip, listPage, postPage, fill } from "./news.mjs";
-import { LIMITS, EXT, unwritten } from "../public/js/quote-rules.js";
+import { LIMITS, EXT, unwritten, unfinished } from "../public/js/quote-rules.js";
 
 const c = JSON.parse(readFileSync("site.config.json", "utf8"));
 const prod = process.env.CF_PAGES_BRANCH === "main" || process.env.STRICT === "1";
@@ -15,12 +15,19 @@ if (missing.length && prod) {
   process.exit(1);
 }
 // 3D model quote form (/models/quote/): it takes clients' drawings, so it can't go live while its wording is unfinished or the privacy notice has no section for it
-// (an element with id="quote", where the form's own link goes; commented-out HTML doesn't count).
+// (an element with id="quote", where the form's own link goes, with words under its heading) or any of the notice still reads as unfinished. Commented-out HTML doesn't count.
 // An empty galleryOptIn is fine (no box on the page); one that still holds placeholder text is not.
 const quote = { enabled: false, headline: "", priceLine: "", privacyLine: "", galleryOptIn: "", ...c.quote };
+if (typeof quote.enabled !== "boolean") { console.error(`\n✖ site.config.json: quote.enabled must be true or false, without quotation marks.\n`); process.exit(1); } // the page and /api/quote must agree on it
+const notice = (() => {
+  const words = (h) => h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").trim();
+  const html = readFileSync("public/privacy/index.html", "utf8").replace(/<!--[\s\S]*?-->|<(script|style|head)\b[\s\S]*?<\/\1>/gi, ""), at = /<([a-z][a-z0-9]*)\b[^>]*\sid=["']quote["'][^>]*>/i.exec(html);
+  const after = at ? (/^h\d$/i.test(at[1]) ? at[0] : "") + html.slice(at.index + at[0].length) : "", body = after.replace(/^\s*<h\d[^>]*>[\s\S]*?<\/h\d>/i, "").split(/<h[12]\b|<\/main>/i)[0]; // from its heading to the next one
+  return { section: !!words(body), gap: unfinished(words(html)) };
+})();
 const quoteGaps = !quote.enabled ? [] : [unwritten(quote.headline) && "quote.headline", unwritten(quote.privacyLine) && "quote.privacyLine",
   quote.galleryOptIn.trim() && unwritten(quote.galleryOptIn) && "quote.galleryOptIn", quote.priceLine.trim() && unwritten(quote.priceLine) && "quote.priceLine",
-  !/<[a-z][^>]*\sid=["']quote["']/i.test(readFileSync("public/privacy/index.html", "utf8").replace(/<!--[\s\S]*?-->/g, "")) && 'the quote section of /privacy/ (id="quote")'].filter(Boolean);
+  !notice.section && 'the quote section of /privacy/ (id="quote")', notice.gap && `the wording of /privacy/ ("${notice.gap}")`].filter(Boolean);
 if (quoteGaps.length) {
   console.error(`\n${prod ? "✖" : "⚠"} The 3D model quote form is switched on, but these aren't finished: ${quoteGaps.join(", ")}.` +
     (prod ? ` Production build stopped. Finish them, or set quote.enabled to false in site.config.json to leave the form off the site.\n` : ` Fine for a preview (the page is marked noindex); the production build will refuse to run.\n`));
