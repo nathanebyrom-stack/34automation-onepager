@@ -1,0 +1,33 @@
+// QA only (not shipped). The production gate on the quote form: runs the strict build on temporary copies of the repo with the wording, the privacy page and the switch changed,
+// and checks which ones it lets through. Usage: node scripts/qa/quote-gate.mjs   (exits 1 if anything is wrong)
+import { cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const dir = mkdtempSync(join(tmpdir(), "quote-gate-")), at = (p) => join(dir, p);
+for (const p of ["content", "public", "scripts", "templates", "site.config.json"]) cpSync(p, at(p), { recursive: true });
+const cfg = readFileSync("site.config.json", "utf8"), priv = readFileSync("public/privacy/index.html", "utf8").replace(/ id="quote"/g, ""), SECTION = '<h2 class="h3" id="quote">Stand-in</h2>';
+const DONE = { enabled: true, headline: "Stand-in headline", privacyLine: "Stand-in privacy line.", galleryOptIn: "Stand-in gallery words.", priceLine: "" };
+let bad = 0, n = 0;
+function run(what, quote, passes, names, { section = SECTION, strict = true } = {}) {
+  const c = JSON.parse(cfg); c.quote = quote; if (!/^\d/.test(c.privacyUpdated)) c.privacyUpdated = "1 January 2026"; // another check's business, not this one's
+  writeFileSync(at("site.config.json"), JSON.stringify(c)); writeFileSync(at("public/privacy/index.html"), priv.replace("</main>", section + "</main>"));
+  const r = spawnSync("node", ["scripts/build.mjs"], { cwd: dir, encoding: "utf8", env: { ...process.env, CF_PAGES_BRANCH: "", STRICT: strict ? "1" : "" } }), html = existsSync(at("dist/models/quote/index.html")) ? readFileSync(at("dist/models/quote/index.html"), "utf8") : "";
+  const said = (/aren't finished: (.*?)\. (?:Production|Fine)/.exec(r.stderr) || [])[1] || ""; n++;
+  const ok = (r.status === 0) === passes && said === names; if (!ok) bad++;
+  console.log(`${ok ? "  ok   " : "  FAIL "}${what}  →  exit ${r.status}${said ? ", names " + said : ""}`); return html;
+}
+const SEC = 'the quote section of /privacy/ (id="quote")', was = JSON.parse(cfg).quote;
+console.log("as committed: " + JSON.stringify({ headline: was.headline, privacyLine: was.privacyLine, galleryOptIn: was.galleryOptIn }));
+run("everything finished", DONE, true, "");
+for (const w of ["", "   ", "TBC", "tbd", "TBA", "TODO: ask legal", "[legal to write]", "PLACEHOLDER: privacy", "[PLACEHOLDER: x]", "Words, then [one gap].", "Half a bracket]"]) run(`privacy line ${JSON.stringify(w)}`, { ...DONE, privacyLine: w }, false, "quote.privacyLine");
+run("headline still to confirm", { ...DONE, headline: "[CONFIRM: Nathan] Stand-in" }, false, "quote.headline");
+run("gallery words TBC", { ...DONE, galleryOptIn: "TBC" }, false, "quote.galleryOptIn");
+run("gallery words empty (no box)", { ...DONE, galleryOptIn: "" }, true, "");
+run("price line TODO", { ...DONE, priceLine: "TODO" }, false, "quote.priceLine");
+run("privacy notice has no quote section", DONE, false, SEC, { section: "" });
+run("quote section only inside an HTML comment", DONE, false, SEC, { section: `<!-- ${SECTION} -->` });
+run("privacy notice only mentions it (id of another name)", DONE, false, SEC, { section: '<h2 id="quotes">x</h2><a href="#quote">x</a>' });
+run("form off, nothing finished", { enabled: false, privacyLine: "[x]" }, true, "", { section: "" });
+{ const h = run("preview, headline to confirm", { ...DONE, headline: "[CONFIRM: Nathan] Stand-in headline" }, true, "quote.headline", { strict: false }), ok = h.includes('<h1 class="h2">Stand-in headline</h1>') && h.includes('content="noindex"'); n++; if (!ok) bad++; console.log(`${ok ? "  ok   " : "  FAIL "}preview shows the headline without the note, and is noindex`); }
+rmSync(dir, { recursive: true, force: true }); console.log(bad ? `\n${bad} FAILED of ${n}` : `\nall ${n} checks passed`); process.exit(bad ? 1 : 0);

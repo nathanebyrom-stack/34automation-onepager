@@ -14,14 +14,16 @@ if (missing.length && prod) {
   console.error(`\n✖ site.config.json is missing: ${missing.join(", ")}. Production build stopped.\n`);
   process.exit(1);
 }
-// 3D model quote form (/models/quote/): it takes clients' drawings, so it can't go live while its privacy wording is unwritten.
+// 3D model quote form (/models/quote/): it takes clients' drawings, so it can't go live while its wording is unfinished or the privacy notice has no section for it
+// (an element with id="quote", where the form's own link goes; commented-out HTML doesn't count).
 // An empty galleryOptIn is fine (no box on the page); one that still holds placeholder text is not.
 const quote = { enabled: false, headline: "", priceLine: "", privacyLine: "", galleryOptIn: "", ...c.quote };
 const quoteGaps = !quote.enabled ? [] : [unwritten(quote.headline) && "quote.headline", unwritten(quote.privacyLine) && "quote.privacyLine",
-  quote.galleryOptIn.trim() && unwritten(quote.galleryOptIn) && "quote.galleryOptIn", quote.priceLine.trim() && unwritten(quote.priceLine) && "quote.priceLine"].filter(Boolean);
+  quote.galleryOptIn.trim() && unwritten(quote.galleryOptIn) && "quote.galleryOptIn", quote.priceLine.trim() && unwritten(quote.priceLine) && "quote.priceLine",
+  !/<[a-z][^>]*\sid=["']quote["']/i.test(readFileSync("public/privacy/index.html", "utf8").replace(/<!--[\s\S]*?-->/g, "")) && 'the quote section of /privacy/ (id="quote")'].filter(Boolean);
 if (quoteGaps.length) {
-  console.error(`\n${prod ? "✖" : "⚠"} The 3D model quote form is switched on, but site.config.json still has no final wording for: ${quoteGaps.join(", ")}.` +
-    (prod ? ` Production build stopped. Fill it in, or set quote.enabled to false to leave the form off the site.\n` : ` Fine for a preview (the page is marked noindex); the production build will refuse to run.\n`));
+  console.error(`\n${prod ? "✖" : "⚠"} The 3D model quote form is switched on, but these aren't finished: ${quoteGaps.join(", ")}.` +
+    (prod ? ` Production build stopped. Finish them, or set quote.enabled to false in site.config.json to leave the form off the site.\n` : ` Fine for a preview (the page is marked noindex); the production build will refuse to run.\n`));
   if (prod) process.exit(1);
 }
 // social profile links (every footer, JSON-LD sameAs): a handle change is a one-line edit in site.config.json
@@ -64,7 +66,7 @@ const vals = {
   UPDATED: c.privacyUpdated,
   REPORT_EMAIL: c.reportEmail || c.publicEmail,
   SIGNIN_API: c.signInApi,
-  QUOTE_HEADLINE: quote.headline,
+  QUOTE_HEADLINE: quote.headline.replace(/^\s*\[confirm[^\]]*\]\s*/i, ""), // a [CONFIRM: ...] in front holds back production; a preview shows the headline without it
   QUOTE_PRIVACY: quote.privacyLine,
   QUOTE_PHOTOS: String(LIMITS.photos),
   QUOTE_FILE_MB: String(LIMITS.fileBytes / 1024 / 1024),

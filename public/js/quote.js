@@ -158,10 +158,10 @@ form.addEventListener("focusin", tsLoad, { once: true });
 form.addEventListener("pointerdown", tsLoad, { once: true });
 
 /* ---------- send ---------- */
-function byEmail(lead) {
+function byEmail(lead, tail = " What you’ve typed is still here to copy.") {
   const a = el("a", "", MAIL);
   a.href = `mailto:${MAIL}?subject=${encodeURIComponent("3D product model quote: " + val("product").slice(0, 80))}`;
-  msg.className = "q-msg err"; msg.replaceChildren(lead + " or email ", a, " with your details and photos attached. What you’ve typed is still here to copy.");
+  msg.className = "q-msg err"; msg.replaceChildren(lead + " or email ", a, " with your details and photos attached." + tail);
 }
 function post(body) { // XMLHttpRequest, because fetch can't report upload progress
   return new Promise((ok, no) => {
@@ -180,7 +180,7 @@ form.addEventListener("submit", async (e) => {
   busy = true; btn.disabled = true; say("Checking…");
   const free = () => { busy = false; btn.disabled = false; bar.hidden = true; };
   const t = await tokenSoon();
-  if (t === null) { free(); byEmail("The spam check can’t load on this connection. Reload the page to try again,"); btn.focus(); return; }
+  if (t === null) { free(); byEmail("The spam check can’t load on this connection. Copy what you’ve typed before you reload the page,", ""); btn.focus(); return; }
   if (t === "ask") { free(); say("Complete the spam check above, then press Get my quote again.", true); btn.focus(); return; }
   const body = new FormData();
   for (const k of Object.keys(TEXT)) body.append(k, val(k));

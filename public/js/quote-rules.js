@@ -39,5 +39,5 @@ export function realType(field, name, head) {
   if (field === "photos") return type === "jpg" || type === "png" ? type : "";
   return type === (ext === "stp" ? "step" : ext) ? type : "";
 }
-// Config wording that isn't written yet: empty, or still in [square-bracket] placeholder form. The build's production gate uses this.
-export const unwritten = (s) => !String(s || "").trim() || /\[\s*(placeholder|confirm|tbc)/i.test(String(s));
+// Config wording that isn't final: empty, holding a [square bracket] of any kind, or saying placeholder, TBC, TBD, TBA or TODO. The build's production gate uses this.
+export const unwritten = (s) => !String(s || "").trim() || /[[\]]|\b(?:placeholder|tbc|tbd|tba|todo)\b/i.test(String(s));

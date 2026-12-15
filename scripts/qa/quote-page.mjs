@@ -26,7 +26,7 @@ const over = (p) => p.evaluate(() => document.documentElement.scrollWidth - inne
 const audit = async (p) => { await p.evaluate(axe); const r = await p.evaluate(() => axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] })); return r.violations.map((v) => `${v.id} (${v.impact}) ${v.nodes.map((x) => x.target.join(" ")).slice(0, 3).join(" ; ")}`); };
 const shot = (p, name, full = true) => p.screenshot({ path: `${out}/${name}.png`, fullPage: full });
 async function fill(p, x = {}) {
-  const v = { product: "Four-way valve 34A-0100", does: "Sends a flow one of four ways", parts: "Body, 1, 316L stainless\nBall, 1, 316L stainless\nSeat ring, 4, PTFE", measurements: "Bore 50 mm\nFace to face 244 mm", threads: "M8", materials: "316L stainless, bead blasted", name: "Sam Tester", company: "Test Valves", email: "sam@tester.example", ...x };
+  const v = { product: "Four-way valve 34A-0100", does: "Sends a flow one of four ways", parts: "Body, 1, 316L stainless\nBall, 1, 316L stainless\nSeat ring, 4, PTFE", measurements: "Bore 50 mm\nFace to face 230 mm", threads: "M8", materials: "316L stainless, bead blasted", name: "Sam Tester", company: "Test Valves", email: "sam@tester.example", ...x };
   for (const [k, t] of Object.entries(v)) await p.fill("#q-" + k, t);
   await p.setInputFiles("#q-photos", [P1, P2]); await p.setInputFiles("#q-drawing", D); await p.waitForFunction(() => document.querySelectorAll(".q-files li").length === 3 && document.querySelectorAll(".q-th canvas").length === 2);
   await p.check('input[value="Dimensions"]'); await p.check('input[value="Parts list"]'); await p.check('input[name=use][value="Website"]');
@@ -35,7 +35,7 @@ try {
   for (const mode of ["dark", "light", "starlight"]) for (const [w, h] of [[375, 812], [1440, 900]]) {
     const t = `${{ dark: "Night", light: "Day", starlight: "Starlight" }[mode]} ${w}`, p = await open("/models/quote/", { w, h, mode });
     if (w > 999) await p.waitForSelector(".m-d.on", { timeout: 20000 }).then(() => p.waitForTimeout(1200)).catch(() => row(t + " live valve", false));
-    const ov = [await over(p)]; await shot(p, `${mode}-${w}-1-empty`); const a1 = await audit(p);
+    const ov = [await over(p)], h1 = await p.textContent("h1"); row(t + " headline shows without its [CONFIRM] note", h1.startsWith("Ever been on a 10-minute call") && (await p.getAttribute(".q-priv a", "href")) === "/privacy/#quote"); await shot(p, `${mode}-${w}-1-empty`); const a1 = await audit(p);
     await p.click("#qBtn"); await p.waitForSelector("#qSum:not([hidden])"); await p.waitForTimeout(250); ov.push(await over(p)); await shot(p, `${mode}-${w}-2-errors`); const a2 = await audit(p);
     row(t + " errors: summary lists all six, in order, and has focus", (await p.$$eval("#qSum li", (l) => l.map((x) => x.textContent).join("|"))) === "Add the product name.|Add a line on what it does.|Add at least one photo.|Add your name.|Add your company name.|Add your email address." && (await p.evaluate(() => document.activeElement.id)) === "qSum");
     await fill(p); row(t + " errors tick off as they're fixed", (await p.textContent("#qSumT")) === "All fixed" && !(await p.$(".q-f.bad"))); await p.waitForTimeout(350); ov.push(await over(p)); await shot(p, `${mode}-${w}-3-filled`); const a3 = await audit(p);
@@ -75,8 +75,8 @@ try {
     await p.route("**/api/quote", (r) => r.fulfill({ status: 503, contentType: "text/html", body: "<html>error code: 1102</html>" })); row("Cloudflare error page instead of an answer", /didn’t send/.test(await go())); await p.unroute("**/api/quote");
     await p.evaluate(() => { window.__ts = "ok:enquiry"; }); mock.resend = 200; row("wrong Turnstile action is turned away", /didn’t send/.test(await go()));
     await p.evaluate(() => { window.__ts = ""; window.__opt["before-interactive-callback"](); }); row("Turnstile wants a tick", /Complete the spam check above/.test(await go()), await msg());
-    await p.evaluate(() => { window.__ts = undefined; }); const k = mock.mails.length; await p.click("#qBtn"); await p.waitForSelector(".q-done"); row("then it sends on the next try", mock.mails.length === k + 2); await p.context().close();
-    const q = await open("/models/quote/", { block: true }); await fill(q); await q.click("#qBtn"); await q.waitForSelector("#qMsg.err"); row("Turnstile blocked: offers email", /spam check can’t load/.test(await q.textContent("#qMsg")), await q.textContent("#qMsg")); await q.context().close();
+    await p.evaluate(() => { window.__ts = undefined; }); const k = mock.mails.length; await p.click("#qBtn"); await p.waitForSelector(".q-done"); row("then it sends on the next try", mock.mails.length === k + 1); await p.context().close();
+    const q = await open("/models/quote/", { block: true }); await fill(q); await q.click("#qBtn"); await q.waitForSelector("#qMsg.err"); row("Turnstile blocked: offers email, and warns before a reload", /spam check can’t load.*Copy what you’ve typed before you reload.*attached\.$/.test(await q.textContent("#qMsg")), await q.textContent("#qMsg")); await q.context().close();
   }
   { const p = await open("/models/quote/", { js: false, w: 375, h: 812 }); row("scripts off: form gone, email address shown", !(await p.isVisible("#q")) && (await p.isVisible("#qOff")), (await p.textContent("#qOff")).trim()); await shot(p, "nojs-375"); await p.context().close(); }
   { const p = await open("/models/quote/", { mode: "dark" }); await p.click("#mDay"); row("theme switch works here", (await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === "rgb(236, 238, 240)"); await p.context().close(); }

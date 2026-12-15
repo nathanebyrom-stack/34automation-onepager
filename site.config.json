@@ -19,12 +19,13 @@
   "reviewsSummary": false,
   "_reviews": "reviewsSummary: false (Edie HOLD, 11 Nov). true would show the review count and average above published reviews when there is at least one. Published reviews live in public/reviews.json.",
   "signInApi": "https://faaraefaigsngvuuvsyv.supabase.co/functions/v1/brand-builder",
-  "_quote": "The 3D model quote form, /models/quote/. enabled: false takes away the page, its link on /models/, its sitemap entry and /api/quote. headline: the page's heading. priceLine: shown by the button, empty = no line. privacyLine: shown by the button; while it is empty or still says [PLACEHOLDER ...] the page is noindex and the production build refuses to run. galleryOptIn: the words beside the unticked gallery box, empty = no box; a [PLACEHOLDER ...] here also stops production. File limits: public/js/quote-rules.js.",
+  "_quote": "The 3D model quote form, /models/quote/. enabled: false takes away the page, its link on /models/, its sitemap entry and /api/quote. headline: the page's heading; with [CONFIRM: ...] in front, previews show it without the note and production is held back. priceLine: shown by the button, empty = no line. privacyLine: shown by the button. galleryOptIn: the words beside the unticked gallery box, empty = no box. acknowledge: true sends the visitor a short automatic email in Nathan's name; leave it false until he has approved it. The production build refuses to run while any wording here holds a [bracket], PLACEHOLDER, TBC, TBD, TBA or TODO, while headline or privacyLine is empty, or while /privacy/ has no section with id=\"quote\"; until then the page is noindex. File limits: public/js/quote-rules.js.",
   "quote": {
     "enabled": true,
-    "headline": "Ever been on a 10-minute call about the bore size of a valve?",
+    "headline": "[CONFIRM: Nathan] Ever been on a 10-minute call about the bore size of a valve?",
     "priceLine": "",
     "privacyLine": "[PLACEHOLDER: privacy wording for product details and uploaded files goes here]",
-    "galleryOptIn": "[PLACEHOLDER: gallery permission wording goes here]"
+    "galleryOptIn": "[PLACEHOLDER: gallery permission wording goes here]",
+    "acknowledge": false
   }
 }

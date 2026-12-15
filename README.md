@@ -44,7 +44,7 @@ Edit `site.config.json`:
 
 The production build (branch `main`) **stops** while `legalName` or `address` is empty, so the site can't go live without them. Preview builds show a ⚠ warning in the footer instead.
 
-It also **stops** while the 3D quote form is on (`quote.enabled`) and `quote.privacyLine` is empty or still a `[PLACEHOLDER …]`, or while any other `quote` wording still holds a placeholder. Preview builds only warn, and mark the page noindex. To ship without the form, set `quote.enabled` to `false`: the page, its link on `/models/`, its sitemap entry and `/api/quote` all go.
+It also **stops** while the 3D quote form is on (`quote.enabled`) and any of these is true: `quote.headline` or `quote.privacyLine` is empty; any `quote` wording still holds a `[bracket]`, PLACEHOLDER, TBC, TBD, TBA or TODO; the privacy notice has no section with `id="quote"`. Preview builds only warn, and mark the page noindex. `quote.acknowledge` (off) switches on the form's automatic email to the visitor. To ship without the form, set `quote.enabled` to `false`: the page, its link on `/models/`, its sitemap entry and `/api/quote` all go.
 
 ## 2. Cloudflare account and nameservers
 
@@ -132,7 +132,7 @@ cp .dev.vars.example .dev.vars   # test settings, no real email sent unless you 
 npm run dev                       # http://localhost:8788
 ```
 
-Quote form checks (real functions and headers, stand-ins for Turnstile and Resend, no email sent): `node scripts/build.mjs`, then `node scripts/qa/quote-api.mjs` and `CHROME_PATH=… node scripts/qa/quote-page.mjs <outdir>` (the second needs `playwright-core` and `axe-core`).
+Quote form checks (real functions and headers, stand-ins for Turnstile and Resend, no email sent): `node scripts/build.mjs`, then `node scripts/qa/quote-api.mjs`, `node scripts/qa/quote-gate.mjs` (the production gate) and `CHROME_PATH=… node scripts/qa/quote-page.mjs <outdir>` (the last needs `playwright-core` and `axe-core`).
 
 ## Rollback
 

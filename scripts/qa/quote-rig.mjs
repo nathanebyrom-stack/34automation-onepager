@@ -2,9 +2,20 @@
 // so the quote and enquiry forms can be sent for real without an email leaving the building. Used by quote-api.mjs and quote-page.mjs. Build first: node scripts/build.mjs
 import http from "node:http";
 import { spawn } from "node:child_process";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { deflateSync } from "node:zlib";
 
-export async function rig({ port = 8791, mockPort = 8798, dir = "dist" } = {}) {
+// quote: changes to site.config.json > quote for this run only, made in a temporary copy
+export async function rig({ port = 8791, mockPort = 8798, dir = "dist", quote } = {}) {
+  let cwd = process.cwd();
+  if (quote) {
+    const from = cwd; cwd = mkdtempSync(join(tmpdir(), "quote-rig-")); mkdirSync(join(cwd, "public/js"), { recursive: true });
+    for (const p of ["functions", "public/js/quote-rules.js", "wrangler.toml", "package.json", dir]) cpSync(join(from, p), join(cwd, p), { recursive: true });
+    symlinkSync(resolve(from, "node_modules"), join(cwd, "node_modules"));
+    const c = JSON.parse(readFileSync(join(from, "site.config.json"), "utf8")); Object.assign(c.quote, quote); writeFileSync(join(cwd, "site.config.json"), JSON.stringify(c));
+  }
   const mock = { mails: [], verified: [], resend: 200, log: "" };
   const srv = http.createServer((req, res) => {
     const c = []; req.on("data", (x) => c.push(x)).on("end", () => {
@@ -19,11 +30,11 @@ export async function rig({ port = 8791, mockPort = 8798, dir = "dist" } = {}) {
   });
   await new Promise((r) => srv.listen(mockPort, "127.0.0.1", r));
   const m = `http://127.0.0.1:${mockPort}`, env = { ...process.env, NO_PROXY: "127.0.0.1,localhost", WRANGLER_SEND_METRICS: "false" };
-  const w = spawn("npx", ["wrangler", "pages", "dev", dir, "--port", String(port), "--ip", "127.0.0.1", ...Object.entries({ RESEND_API_KEY: "test-key", TURNSTILE_SECRET_KEY: "test-secret", RESEND_API_URL: m + "/emails", TURNSTILE_VERIFY_URL: m + "/siteverify" }).flatMap(([k, v]) => ["--binding", `${k}=${v}`])], { env, detached: true });
+  const w = spawn("npx", ["wrangler", "pages", "dev", dir, "--port", String(port), "--ip", "127.0.0.1", ...Object.entries({ RESEND_API_KEY: "test-key", TURNSTILE_SECRET_KEY: "test-secret", RESEND_API_URL: m + "/emails", TURNSTILE_VERIFY_URL: m + "/siteverify" }).flatMap(([k, v]) => ["--binding", `${k}=${v}`])], { env, cwd, detached: true });
   for (const s of [w.stdout, w.stderr]) s.on("data", (d) => { mock.log += d; });
   const base = `http://127.0.0.1:${port}`;
   for (let i = 0; ; i++) { try { if ((await fetch(base + "/api/config")).ok) break; } catch {} if (i > 120) throw new Error("wrangler did not start\n" + mock.log); await new Promise((r) => setTimeout(r, 500)); }
-  return { base, mock, stop: () => { try { process.kill(-w.pid); } catch {} srv.close(); srv.closeAllConnections(); } };
+  return { base, mock, stop: () => { try { process.kill(-w.pid); } catch {} srv.close(); srv.closeAllConnections(); if (quote) rmSync(cwd, { recursive: true, force: true }); } };
 }
 
 // files to send. Everything is made here, nothing is a client's

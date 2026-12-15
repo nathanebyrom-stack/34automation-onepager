@@ -1,6 +1,6 @@
 // POST /api/quote: the 3D product model quote form at /models/quote/ (multipart/form-data, with files).
 // Checks every field and file, runs the spam test (Cloudflare Turnstile, action "quote"), then emails the lot to 34 with the files attached (reply-to = the visitor)
-// and sends the visitor a short acknowledgement without files. Nothing is stored here: the files only pass through on their way into that one email.
+// and, if site.config.json > quote.acknowledge is true (off until it's approved), sends the visitor a short acknowledgement without files. Nothing is stored here: the files only pass through on their way into that one email.
 // Nothing a visitor sends (words, names, addresses, file names or contents) is ever written to the log.
 //
 // Limits, accepted types and field lengths: public/js/quote-rules.js, shared with the page. On/off switch: site.config.json > quote.enabled.
@@ -8,7 +8,7 @@
 //   RESEND_API_KEY / RESEND_KEY  secret   Resend API key (RESEND_KEY wins, as in enquiry.js)
 //   TURNSTILE_SECRET_KEY         secret   Turnstile secret key
 //   ENQUIRY_TO, ENQUIRY_FROM     text     where requests land, and the sender
-//   SEND_ACK                     text     "0" to switch off the visitor acknowledgement (default on)
+//   SEND_ACK                     text     "0" switches off every form's acknowledgement, this one's included
 //   ALLOW_NO_TURNSTILE           text     "1" only for local testing
 //   RESEND_API_URL, TURNSTILE_VERIFY_URL  local testing only (stand-ins), never set in Cloudflare
 import site from "../../site.config.json";
@@ -95,7 +95,7 @@ export async function onRequestPost({ request, env: rawEnv }) {
     try {
       const r = await fetch(local(env.TURNSTILE_VERIFY_URL) ? env.TURNSTILE_VERIFY_URL : "https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form }); // TURNSTILE_VERIFY_URL: local testing only
       const v = await r.json();
-      ok = !!v.success && (!v.action || v.action === "quote"); // a token made for another form doesn't count here
+      ok = !!v.success && v.action === "quote"; // a token made for another form, or for none, doesn't count here
       detail = Array.isArray(v["error-codes"]) ? v["error-codes"] : [];
       if (v.success && !ok) detail = ["wrong_action"];
     } catch { ok = false; detail = ["siteverify_unreachable"]; }
@@ -133,17 +133,19 @@ export async function onRequestPost({ request, env: rawEnv }) {
   }, files);
   if (!sent.ok) return json({ ok: false, code: "send_failed", status: sent.status }, 502);
 
-  if (env.SEND_ACK !== "0") {
-    // no files, and none of their free text: this goes to whatever address was typed in, so it can't be used to pass a message on
+  if (site.quote.acknowledge === true && env.SEND_ACK !== "0") {
+    // This goes to whatever address was typed in, so nothing typed in may ride along: no files, no answers, and a first name only if it is plainly one
+    // (letters, with an apostrophe or hyphen, 40 at most). Anything else, a web address above all, gets a plain "Hi".
+    const hello = /^\p{L}[\p{L}\p{M}'’-]{0,39}$/u.test(first) ? `Hi ${first}` : "Hi";
     const lines = ["Thanks for getting in touch.. your product details and files have landed with me, and a quote will follow.", "If there's anything to add, just reply to this email."];
     await send(env, {
       from: env.ENQUIRY_FROM,
       to: [f.email],
       reply_to: env.ENQUIRY_TO.split(",")[0].trim(),
       subject: "Got your 3D model details",
-      text: `Hi ${first},\n\n${lines.join("\n\n")}\n\nThanks, Nathan\n34 Automation`,
+      text: `${hello},\n\n${lines.join("\n\n")}\n\nThanks, Nathan\n34 Automation`,
       html:
-        `<div style="font:15px/1.6 Arial,sans-serif;color:#1a1c20;max-width:560px"><p>Hi ${esc(first)},</p>` +
+        `<div style="font:15px/1.6 Arial,sans-serif;color:#1a1c20;max-width:560px"><p>${esc(hello)},</p>` +
         lines.map((l) => `<p>${esc(l)}</p>`).join("") + `<p>Thanks, Nathan<br>34 Automation</p></div>`,
     }); // a failed acknowledgement doesn't fail the request: 34 already has it
   }
