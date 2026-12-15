@@ -14,6 +14,16 @@ if (missing.length && prod) {
   console.error(`\n✖ site.config.json is missing: ${missing.join(", ")}. Production build stopped.\n`);
   process.exit(1);
 }
+// 3D model quote form (/models/quote/): it takes clients' drawings, so it can't go live while its privacy wording is unwritten.
+// An empty galleryOptIn is fine (no box on the page); one that still holds placeholder text is not.
+const quote = { enabled: false, headline: "", priceLine: "", privacyLine: "", galleryOptIn: "", ...c.quote };
+const quoteGaps = !quote.enabled ? [] : [unwritten(quote.headline) && "quote.headline", unwritten(quote.privacyLine) && "quote.privacyLine",
+  quote.galleryOptIn.trim() && unwritten(quote.galleryOptIn) && "quote.galleryOptIn", quote.priceLine.trim() && unwritten(quote.priceLine) && "quote.priceLine"].filter(Boolean);
+if (quoteGaps.length) {
+  console.error(`\n${prod ? "✖" : "⚠"} The 3D model quote form is switched on, but site.config.json still has no final wording for: ${quoteGaps.join(", ")}.` +
+    (prod ? ` Production build stopped. Fill it in, or set quote.enabled to false to leave the form off the site.\n` : ` Fine for a preview (the page is marked noindex); the production build will refuse to run.\n`));
+  if (prod) process.exit(1);
+}
 // social profile links (every footer, JSON-LD sameAs): a handle change is a one-line edit in site.config.json
 const badSocial = ["linkedinUrl", "instagramUrl"].filter((k) => !/^https:\/\/[^\s"<>]+$/.test(String(c[k] || "")));
 if (badSocial.length) {
@@ -27,16 +37,6 @@ if (badSocial.length) {
     console.error(`\n✖ site.config.json: publicPhone ("${c.publicPhone || ""}") and publicPhoneIntl ("${c.publicPhoneIntl || ""}") must be the same UK number, e.g. "07944 329668" and "+44 7944 329668".\n`);
     process.exit(1);
   }
-}
-// 3D model quote form (/models/quote/): it takes clients' drawings, so it can't go live while its privacy wording is unwritten.
-// An empty galleryOptIn is fine (no box on the page); one that still holds placeholder text is not.
-const quote = { enabled: false, headline: "", priceLine: "", privacyLine: "", galleryOptIn: "", ...c.quote };
-const quoteGaps = !quote.enabled ? [] : [unwritten(quote.headline) && "quote.headline", unwritten(quote.privacyLine) && "quote.privacyLine",
-  quote.galleryOptIn.trim() && unwritten(quote.galleryOptIn) && "quote.galleryOptIn", quote.priceLine.trim() && unwritten(quote.priceLine) && "quote.priceLine"].filter(Boolean);
-if (quoteGaps.length) {
-  console.error(`\n${prod ? "✖" : "⚠"} The 3D model quote form is switched on, but site.config.json still has no final wording for: ${quoteGaps.join(", ")}.` +
-    (prod ? ` Production build stopped. Fill it in, or set quote.enabled to false to leave the form off the site.\n` : ` Fine for a preview (the page is marked noindex); the production build will refuse to run.\n`));
-  if (prod) process.exit(1);
 }
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const name = c.legalName || "⚠ COMPANY NAME MISSING";
