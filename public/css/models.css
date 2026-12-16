@@ -56,7 +56,9 @@ html:not(.js) .m-off,.m-card.off .m-off{display:grid}
 .m-why i{font-style:normal;font:500 12px/1 var(--f-mono);letter-spacing:.08em;color:var(--gold)}
 .m-why b{color:var(--silver);font-weight:600}
 .m-why span{color:var(--steel);font-size:14px;line-height:1.5}
-.m-more{margin:0 0 22px}
+.m-more{display:grid;gap:10px;justify-items:start;margin:0 0 22px}
+.m-more .h3{margin:0}
+.m-more p{margin:0;color:var(--steel)}
 @media (max-width:1000px){.m-why ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:820px){.m-feat{grid-template-columns:1fr}}
 @media (max-width:480px){.m-why ul{grid-template-columns:1fr}}
