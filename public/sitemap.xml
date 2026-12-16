@@ -2,5 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>{{SITE_URL}}/</loc></url>
   <url><loc>{{SITE_URL}}/models/</loc></url>
+  <url><loc>{{SITE_URL}}/models/pump-set/</loc></url>
   <url><loc>{{SITE_URL}}/privacy/</loc></url>
 </urlset>

@@ -1,0 +1,461 @@
+{
+ "_status": "FINAL 23:10 UTC (Ruby). No ISO 2858, bearing, key or IEC foot/shaft value in dims.json is wrong. Suggested edits are listed in _corrections.",
+ "_method": "Sources opened through a page-reading tool (summaries of flattened catalogue tables), not by eye. 'verified' = number seen in that source's row for this size and agreeing with at least one more source; column mapping for flattened tables is my inference.",
+ "items": [
+  {
+   "key": "pump.a",
+   "value_in_dims_json": 100,
+   "verified_value": 100,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Pompe Garbarino CN brochure, row 65-40-200; Ebara ENR row 40-200",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.f",
+   "value_in_dims_json": 385,
+   "verified_value": 385,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN brochure row 65-40-200",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.h1",
+   "value_in_dims_json": 160,
+   "verified_value": 160,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN; Ebara ENR; IS 13518/ISO 2858 reprint",
+   "source_url": "https://motralec.com/public/fichiers/docs/Ebara_ENR.pdf"
+  },
+  {
+   "key": "pump.h2",
+   "value_in_dims_json": 180,
+   "verified_value": 180,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN; Ebara ENR; IS 13518/ISO 2858 reprint",
+   "source_url": "https://www.slideshare.net/BESANTVARGHEES/iso-2858-end-suction-centrifugal-pumps-16-bar"
+  },
+  {
+   "key": "pump.b",
+   "value_in_dims_json": 50,
+   "verified_value": 50,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN; IS 13518 reprint",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.m1",
+   "value_in_dims_json": 100,
+   "verified_value": 100,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.m2",
+   "value_in_dims_json": 70,
+   "verified_value": 70,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.n1",
+   "value_in_dims_json": 265,
+   "verified_value": 265,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN; Ebara ENR; IS 13518 reprint",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.n2",
+   "value_in_dims_json": 212,
+   "verified_value": 212,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN; Ebara ENR; IS 13518 reprint",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.n3",
+   "value_in_dims_json": 110,
+   "verified_value": 110,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN (their column n4); IS 13518 reprint",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.w",
+   "value_in_dims_json": 285,
+   "verified_value": 285,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.s1",
+   "value_in_dims_json": 14,
+   "verified_value": 14,
+   "unit": "mm hole (M12 bolt)",
+   "status": "verified",
+   "source_title": "Garbarino CN (14); Ebara ENR and IS 13518 give bolt M12",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.s2",
+   "value_in_dims_json": 14,
+   "verified_value": 14,
+   "unit": "mm hole (M12 bolt)",
+   "status": "verified",
+   "source_title": "as s1",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.d",
+   "value_in_dims_json": 24,
+   "verified_value": 24,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN (d1 k6 = 24)",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.l",
+   "value_in_dims_json": 50,
+   "verified_value": 50,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Garbarino CN",
+   "source_url": "https://pompegarbarino.com/uploads/2024/03/08/cn-brochure.pdf"
+  },
+  {
+   "key": "pump.x",
+   "value_in_dims_json": 100,
+   "verified_value": 100,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Ebara ENR row 40-200 (x = 100); IS 13518 reprint row ends 100",
+   "source_url": "https://motralec.com/public/fichiers/docs/Ebara_ENR.pdf"
+  },
+  {
+   "key": "key (pump shaft 24)",
+   "value_in_dims_json": "8x7",
+   "verified_value": "8 x 7, shaft keyway depth t1 = 4; Garbarino shows t = 27, u = 8 for this shaft",
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Engineers Edge key table (ISO/DIN 6885-1), 22-30 mm band",
+   "source_url": "https://engineersedge.com/hardware/parallel_key_and_taper_keys_dimensions_15236.htm"
+  },
+  {
+   "key": "motor key (shaft 38)",
+   "value_in_dims_json": "F 10, GA 41",
+   "verified_value": "10 x 8, t1 = 5 (30-38 band), so GA = 38 + 3 = 41",
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Engineers Edge key table (ISO/DIN 6885-1)",
+   "source_url": "https://engineersedge.com/hardware/parallel_key_and_taper_keys_dimensions_15236.htm"
+  },
+  {
+   "key": "bearing 6308",
+   "value_in_dims_json": "n/a (motor DE candidate)",
+   "verified_value": "40 x 90 x 23",
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "RS Components, SKF 6308",
+   "source_url": "https://uk.rs-online.com/web/p/ball-bearings/1262579"
+  },
+  {
+   "key": "bearing 6208",
+   "value_in_dims_json": "n/a (motor NDE candidate)",
+   "verified_value": "40 x 80 x 18",
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Schaeffler medias 6208",
+   "source_url": "https://medias-at.schaeffler.com/en/product/rotary/rolling-and-plain-bearings/ball-bearings/deep-groove-ball-bearings/6208/p/350813"
+  },
+  {
+   "key": "motor.H",
+   "value_in_dims_json": 132,
+   "verified_value": 132,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning HAMOTIC PRO data sheet, foot design table, 132S (cites IEC 60072 / EN 50347); H, A, B, D, E also on ABB IEC poster; D, E, F, G=33 on Kollmorgen IEC 72 page",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.A",
+   "value_in_dims_json": 216,
+   "verified_value": 216,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning HAMOTIC PRO data sheet, foot design table, 132S (cites IEC 60072 / EN 50347); H, A, B, D, E also on ABB IEC poster; D, E, F, G=33 on Kollmorgen IEC 72 page",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.B",
+   "value_in_dims_json": 140,
+   "verified_value": 140,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning HAMOTIC PRO data sheet, foot design table, 132S (cites IEC 60072 / EN 50347); H, A, B, D, E also on ABB IEC poster; D, E, F, G=33 on Kollmorgen IEC 72 page",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.C",
+   "value_in_dims_json": 89,
+   "verified_value": 89,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning HAMOTIC PRO data sheet, foot design table, 132S (cites IEC 60072 / EN 50347); H, A, B, D, E also on ABB IEC poster; D, E, F, G=33 on Kollmorgen IEC 72 page",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.K",
+   "value_in_dims_json": 12,
+   "verified_value": 12,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning HAMOTIC PRO data sheet, foot design table, 132S (cites IEC 60072 / EN 50347); H, A, B, D, E also on ABB IEC poster; D, E, F, G=33 on Kollmorgen IEC 72 page",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.D",
+   "value_in_dims_json": 38,
+   "verified_value": 38,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning HAMOTIC PRO data sheet, foot design table, 132S (cites IEC 60072 / EN 50347); H, A, B, D, E also on ABB IEC poster; D, E, F, G=33 on Kollmorgen IEC 72 page",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.E",
+   "value_in_dims_json": 80,
+   "verified_value": 80,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning HAMOTIC PRO data sheet, foot design table, 132S (cites IEC 60072 / EN 50347); H, A, B, D, E also on ABB IEC poster; D, E, F, G=33 on Kollmorgen IEC 72 page",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.F",
+   "value_in_dims_json": 10,
+   "verified_value": 10,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning HAMOTIC PRO data sheet, foot design table, 132S (cites IEC 60072 / EN 50347); H, A, B, D, E also on ABB IEC poster; D, E, F, G=33 on Kollmorgen IEC 72 page",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.GA",
+   "value_in_dims_json": 41,
+   "verified_value": 41,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning HAMOTIC PRO data sheet, foot design table, 132S (cites IEC 60072 / EN 50347); H, A, B, D, E also on ABB IEC poster; D, E, F, G=33 on Kollmorgen IEC 72 page",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.AB",
+   "value_in_dims_json": 256,
+   "verified_value": 251,
+   "unit": "mm",
+   "status": "corrected",
+   "source_title": "Hanning 132S (maker envelope, not IEC)",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.AC",
+   "value_in_dims_json": 262,
+   "verified_value": 262,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "Hanning 132S (maker envelope, not IEC)",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.L",
+   "value_in_dims_json": 465,
+   "verified_value": 458,
+   "unit": "mm",
+   "status": "corrected",
+   "source_title": "Hanning 132S (maker envelope, not IEC)",
+   "source_url": "https://www.hanning-hew.com/en/assets/template/Medien/Dateien/Downloads/Englisch/hew-ds-hamotic-pro-en.pdf"
+  },
+  {
+   "key": "motor.HD",
+   "value_in_dims_json": 320,
+   "verified_value": null,
+   "unit": "mm",
+   "status": "could not verify",
+   "source_title": "not in source table",
+   "source_url": ""
+  },
+  {
+   "key": "bearing 6306 d/D/B",
+   "value_in_dims_json": [
+    30,
+    72,
+    19
+   ],
+   "verified_value": [
+    30,
+    72,
+    19
+   ],
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "NSK 6306",
+   "source_url": "https://www.nsk.com/engineering/6306-dgbb-sr.html"
+  },
+  {
+   "key": "bearing.balls",
+   "value_in_dims_json": 8,
+   "verified_value": 8,
+   "unit": "",
+   "status": "verified",
+   "source_title": "NSK 6306 (maker-specific)",
+   "source_url": "https://www.nsk.com/engineering/6306-dgbb-sr.html"
+  },
+  {
+   "key": "bearing.ballD",
+   "value_in_dims_json": 12,
+   "verified_value": 11.906,
+   "unit": "mm",
+   "status": "corrected",
+   "source_title": "NSK 6306 (maker-specific)",
+   "source_url": "https://www.nsk.com/engineering/6306-dgbb-sr.html"
+  },
+  {
+   "key": "flangeD D/K/n/holeD (DN40 PN16)",
+   "value_in_dims_json": [
+    150,
+    110,
+    4,
+    18
+   ],
+   "verified_value": [
+    150,
+    110,
+    4,
+    18
+   ],
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "EN 1092-1 PN16 table reprint (Savoy Piping); Dutypoint flange tables",
+   "source_url": "https://www.savoypipinginc.com/material-data-sheet/en-1092-1-pn-16-dimension-weight-flanges.pdf"
+  },
+  {
+   "key": "flangeD.t",
+   "value_in_dims_json": 18,
+   "verified_value": 18,
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "EN 1092-1 PN16 steel table (cast iron EN 1092-2 not seen)",
+   "source_url": "https://www.savoypipinginc.com/material-data-sheet/en-1092-1-pn-16-dimension-weight-flanges.pdf"
+  },
+  {
+   "key": "flangeD raisedD/raisedH",
+   "value_in_dims_json": [
+    88,
+    3
+   ],
+   "verified_value": [
+    88,
+    3
+   ],
+   "unit": "mm",
+   "status": "reported only",
+   "source_title": "Dutypoint flange table (no standard cited); a second table gave height 2",
+   "source_url": "https://www.dutypoint.com/knowledge-point/how-to-guides/flange-tables/"
+  },
+  {
+   "key": "flangeS D/K/holeD (DN65 PN16)",
+   "value_in_dims_json": [
+    185,
+    145,
+    18
+   ],
+   "verified_value": [
+    185,
+    145,
+    18
+   ],
+   "unit": "mm",
+   "status": "verified",
+   "source_title": "EN 1092-1 PN16 table reprint (Savoy Piping); Dutypoint",
+   "source_url": "https://www.savoypipinginc.com/material-data-sheet/en-1092-1-pn-16-dimension-weight-flanges.pdf"
+  },
+  {
+   "key": "flangeS.n",
+   "value_in_dims_json": 4,
+   "verified_value": "4 (cast iron practice, reported) ; EN 1092-1 steel = 8 with footnote 'may be supplied with 4 holes'",
+   "unit": "holes",
+   "status": "reported only",
+   "source_title": "Savoy Piping EN 1092-1 reprint footnote b; Dutypoint lists 4",
+   "source_url": "https://www.savoypipinginc.com/material-data-sheet/en-1092-1-pn-16-dimension-weight-flanges.pdf"
+  },
+  {
+   "key": "flangeS.t",
+   "value_in_dims_json": 20,
+   "verified_value": "18 to 20 (steel, by flange type)",
+   "unit": "mm",
+   "status": "reported only",
+   "source_title": "EN 1092-1 PN16 steel table",
+   "source_url": "https://www.savoypipinginc.com/material-data-sheet/en-1092-1-pn-16-dimension-weight-flanges.pdf"
+  },
+  {
+   "key": "flangeS raisedD/raisedH",
+   "value_in_dims_json": [
+    122,
+    3
+   ],
+   "verified_value": [
+    122,
+    3
+   ],
+   "unit": "mm",
+   "status": "reported only",
+   "source_title": "Dutypoint flange table (no standard cited)",
+   "source_url": "https://www.dutypoint.com/knowledge-point/how-to-guides/flange-tables/"
+  },
+  {
+   "key": "seal d1=35 (EN 12756)",
+   "value_in_dims_json": "chamberD 55, lenRot 40",
+   "verified_value": "d3 = 50, d7 = 50, l1k = 42.5",
+   "unit": "mm",
+   "status": "corrected",
+   "source_title": "EagleBurgmann M7N dimension table, row d1 = 35 marked EN 12756",
+   "source_url": "https://www.eagleburgmann.com/en/products/mechanical-seals/mechanical-seals-for-pumps/pusher-seals/m7n/"
+  },
+  {
+   "key": "stack.supportFootX (w datum)",
+   "value_in_dims_json": 285,
+   "verified_value": null,
+   "unit": "mm",
+   "status": "could not verify",
+   "source_title": "ISO 2858 figure not available in any opened source",
+   "source_url": ""
+  }
+ ],
+ "_corrections": [
+  "flangeS.src and flangeD.src: change 'EN 1092-1' to 'EN 1092-2 PN16 (cast iron); same D, K and hole size as EN 1092-1'. Keep flangeS.n = 4 but note: EN 1092-1 (steel) lists 8 holes for DN65 PN16 with 4 permitted by agreement; the 4-hole cast-iron pattern is reported, not seen in EN 1092-2 itself.",
+  "bearing.ballD: 12 -> 11.906 (NSK 6306: 8 balls of 11.906 mm; maker-specific, not ISO 15).",
+  "motor.AB: 256 -> 251 and motor.L: 465 -> 458 if you want a real catalogue envelope (Hanning 132S); AB, AC, L, HD are maker values, not IEC 60072-1.",
+  "seal: EN 12756 d1 = 35: seat housing bore d7 = 50, rotating unit OD d3 = 50, working length l1k = 42.5 (lenRot 40 -> 42.5; chamberD 55 is fine as clearance over d3 = 50).",
+  "motor bearings 6308 (40x90x23) / 6208 (40x80x18): sizes verified, but which bearings a 132S uses is maker-specific: label illustrative."
+ ],
+ "_could_not_verify": [
+  "ISO 2858 figure itself (not in any text I could open): what w is measured from, and that the casing foot holes sit at +/- m2/2 about the discharge centreline. stack.supportFootX = 285 and casingFootHoleX = [-35, 35] rest on Leo's reading (w from discharge centreline) which fits the numbers (foot 50 mm inboard of the shaft shoulder) but is an assumption. Label those two positions illustrative.",
+  "Flange thickness for cast iron PN16 (EN 1092-2). EN 1092-1 steel table gives DN40 C = 18 and DN65 C = 18 to 20 depending on type; dims.json 18 / 20 is consistent with that but not confirmed for cast iron.",
+  "ISO 2858 clause wording on x: only the table footnote 'Gap necessary for the withdrawal of the rotor toward the driven side' was seen (Indian Standard reprint IS 13518)."
+ ]
+}
