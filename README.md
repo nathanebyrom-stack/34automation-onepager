@@ -44,7 +44,7 @@ Edit `site.config.json`:
 
 The production build (branch `main`) **stops** while `legalName` or `address` is empty, so the site can't go live without them. Preview builds show a ⚠ warning in the footer instead.
 
-It also **stops** while the 3D quote form is on (`quote.enabled`) and any of these is true: `quote.headline` or `quote.privacyLine` is empty; any `quote` wording still holds a `[bracket]`, PLACEHOLDER, TBC, TBD, TBA, TODO, XXX, "to be confirmed" or "draft wording"; the privacy notice has no section with `id="quote"`, or any of it still reads as unfinished. Preview builds only warn, and mark the page noindex. `quote.acknowledge` (off) switches on the form's automatic email to the visitor. To ship without the form, set `quote.enabled` to `false`: the page, its link on `/models/`, its sitemap entry and `/api/quote` all go.
+It also **stops** while the 3D quote form is on (`quote.enabled`) and any of these is true: `quote.signedOff` isn't `true` (the deliberate release switch: leave it `false` until the final wording and settings are agreed); `quote.headline` or `quote.privacyLine` is empty; any `quote` wording still holds a `[bracket]`, PLACEHOLDER, TBC, TBD, TBA, TODO, XXX, "to be confirmed" or "draft wording"; the privacy notice has no section with `id="quote"`, or any of it still reads as unfinished. Preview builds only warn, and mark the page noindex. `quote.acknowledge` (off) switches on the form's automatic email to the visitor. To ship without the form, set `quote.enabled` to `false`: the page, its link on `/models/`, its sitemap entry and `/api/quote` all go.
 
 ## 2. Cloudflare account and nameservers
 

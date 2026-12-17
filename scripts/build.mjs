@@ -16,8 +16,9 @@ if (missing.length && prod) {
 }
 // 3D model quote form (/models/quote/): it takes clients' drawings, so it can't go live while its wording is unfinished or the privacy notice has no section for it
 // (an element with id="quote", where the form's own link goes, with words under its heading) or any of the notice still reads as unfinished. Commented-out HTML doesn't count.
+// Finished wording isn't enough by itself: quote.signedOff has to be turned to true on purpose, so a word check can never put the form live.
 // An empty galleryOptIn is fine (no box on the page); one that still holds placeholder text is not.
-const quote = { enabled: false, headline: "", priceLine: "", privacyLine: "", galleryOptIn: "", ...c.quote };
+const quote = { enabled: false, signedOff: false, headline: "", priceLine: "", privacyLine: "", galleryOptIn: "", ...c.quote };
 if (typeof quote.enabled !== "boolean") { console.error(`\n✖ site.config.json: quote.enabled must be true or false, without quotation marks.\n`); process.exit(1); } // the page and /api/quote must agree on it
 const notice = (() => {
   const words = (h) => h.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").trim();
@@ -25,7 +26,7 @@ const notice = (() => {
   const after = at ? (/^h\d$/i.test(at[1]) ? at[0] : "") + html.slice(at.index + at[0].length) : "", body = after.replace(/^\s*<h\d[^>]*>[\s\S]*?<\/h\d>/i, "").split(/<h[12]\b|<\/main>/i)[0]; // from its heading to the next one
   return { section: !!words(body), gap: unfinished(words(html)) };
 })();
-const quoteGaps = !quote.enabled ? [] : [unwritten(quote.headline) && "quote.headline", unwritten(quote.privacyLine) && "quote.privacyLine",
+const quoteGaps = !quote.enabled ? [] : [quote.signedOff !== true && "quote.signedOff", unwritten(quote.headline) && "quote.headline", unwritten(quote.privacyLine) && "quote.privacyLine",
   quote.galleryOptIn.trim() && unwritten(quote.galleryOptIn) && "quote.galleryOptIn", quote.priceLine.trim() && unwritten(quote.priceLine) && "quote.priceLine",
   !notice.section && 'the quote section of /privacy/ (id="quote")', notice.gap && `the wording of /privacy/ ("${notice.gap}")`].filter(Boolean);
 if (quoteGaps.length) {

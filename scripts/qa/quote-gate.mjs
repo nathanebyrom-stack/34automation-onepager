@@ -6,20 +6,24 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const dir = mkdtempSync(join(tmpdir(), "quote-gate-")), at = (p) => join(dir, p);
 for (const p of ["content", "public", "scripts", "templates", "site.config.json"]) cpSync(p, at(p), { recursive: true });
-const cfg = readFileSync("site.config.json", "utf8"), priv = readFileSync("public/privacy/index.html", "utf8").replace(/ id="quote"/g, ""), SECTION = '<h2 class="h3" id="quote">Stand-in</h2><p>Stand-in notice words.</p>';
-const DONE = { enabled: true, headline: "Stand-in headline", privacyLine: "Stand-in privacy line.", galleryOptIn: "Stand-in gallery words.", priceLine: "" };
+const cfg = readFileSync("site.config.json", "utf8"), asIs = readFileSync("public/privacy/index.html", "utf8"), priv = asIs.replace(/ id="quote"/g, ""), SECTION = '<h2 class="h3" id="quote">Stand-in</h2><p>Stand-in notice words.</p>';
+const DONE = { enabled: true, signedOff: true, headline: "Stand-in headline", privacyLine: "Stand-in privacy line.", galleryOptIn: "Stand-in gallery words.", priceLine: "" };
 let bad = 0, n = 0;
 function run(what, quote, passes, names, { section = SECTION, strict = true } = {}) {
   const c = JSON.parse(cfg); c.quote = quote; if (!/^\d/.test(c.privacyUpdated)) c.privacyUpdated = "1 January 2026"; // another check's business, not this one's
-  writeFileSync(at("site.config.json"), JSON.stringify(c)); writeFileSync(at("public/privacy/index.html"), priv.replace("</main>", section + "</main>"));
+  writeFileSync(at("site.config.json"), JSON.stringify(c)); writeFileSync(at("public/privacy/index.html"), section === null ? asIs : priv.replace("</main>", section + "</main>")); // null: the notice as committed
   const r = spawnSync("node", ["scripts/build.mjs"], { cwd: dir, encoding: "utf8", env: { ...process.env, CF_PAGES_BRANCH: "", STRICT: strict ? "1" : "" } }), html = existsSync(at("dist/models/quote/index.html")) ? readFileSync(at("dist/models/quote/index.html"), "utf8") : "";
   const said = (/aren't finished: (.*?)\. (?:Production|Fine)/.exec(r.stderr) || [])[1] || ""; n++;
   const ok = (r.status === 0) === passes && said === names; if (!ok) bad++;
   console.log(`${ok ? "  ok   " : "  FAIL "}${what}  →  exit ${r.status}${said ? ", names " + said : ""}`); return html;
 }
 const SEC = 'the quote section of /privacy/ (id="quote")', was = JSON.parse(cfg).quote;
-console.log("as committed: " + JSON.stringify({ headline: was.headline, privacyLine: was.privacyLine, galleryOptIn: was.galleryOptIn }));
+console.log("as committed: " + JSON.stringify({ signedOff: was.signedOff, headline: was.headline, privacyLine: was.privacyLine, galleryOptIn: was.galleryOptIn }));
 run("everything finished", DONE, true, "");
+run("as committed: the wording and the notice are in, the release switch and the headline hold it", was, false, "quote.signedOff, quote.headline", { section: null });
+run("as committed, with a final headline: still held", { ...was, headline: "Stand-in headline" }, false, "quote.signedOff", { section: null });
+run("as committed, in a preview", was, true, "quote.signedOff, quote.headline", { section: null, strict: false });
+for (const v of [false, undefined, null, "true", 1]) run(`everything finished but signedOff is ${JSON.stringify(v)}`, { ...DONE, signedOff: v }, false, "quote.signedOff");
 for (const w of ["", "   ", "TBC", "tbd", "TBA", "TODO: ask legal", "[legal to write]", "PLACEHOLDER: privacy", "[PLACEHOLDER: x]", "Words, then [one gap].", "Half a bracket]", "Placeholders", "XXX", "To be confirmed", "Draft wording, v2"]) run(`privacy line ${JSON.stringify(w)}`, { ...DONE, privacyLine: w }, false, "quote.privacyLine");
 run("headline still to confirm", { ...DONE, headline: "[CONFIRM: Nathan] Stand-in" }, false, "quote.headline");
 run("gallery words TBC", { ...DONE, galleryOptIn: "TBC" }, false, "quote.galleryOptIn");
