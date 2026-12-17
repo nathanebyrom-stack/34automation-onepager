@@ -145,6 +145,7 @@ The valve's drawing (34A-0100, rev A) moved to EN 1092-1 PN16 flanges after this
 
 - What lifts off the stem can go back over it: the lever's hub has a 12.4 square hole right through for the stem's 12 square (both edges broken by 0.5, so the fit reads as a steady line), and the gland nut is bored Ø19.2 right through. The stem's square is turned to line up with the lever.
 - `js/motion.js` and `js/models.js` each build these parts from their own copy of the profiles: change both together, and `js/sheet.js` with them.
-- The explode now draws the seats back 11 into their pockets before the ball goes by.
+- The explode now draws the seats back 11 into their pockets before the ball goes by. Each seat then leaves with the spring behind it, one port at a time, so no part passes through another.
+- The lever points into the pair of ports the ball opens, as the drawing has it: here ports 1 and 4 (ports run clockwise from above, 1 at -X, 2 at -Z, 3 at +X, 4 at +Z). The ball's slot and the stem's tang turn with them.
 - Scroll lengths, stage timings, camera and lighting are as they were. No new Three.js class, so `scripts/vendor-three.mjs` was not run.
 - No flange bolts: the valve is drawn and listed as it is supplied, without the pipe joint. The parts list has ten items, 08 now the seat spring. The chain lines out along the ports went with the bolts; the one up the stem stays.

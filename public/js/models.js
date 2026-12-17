@@ -83,16 +83,16 @@ function body(m){ // 01 the body: four branches, the housing and the bonnet boss
   // 03 seat rings: an SR38 band on the ball from Ø46 to Ø52, a 45° chamfer out to Ø62, the back face 48 from the centre. 08 a wave spring behind each, 48 to 64
   const SEAT=[];for(let r=23;r<=26;r+=.5)SEAT.push([r,Math.sqrt(38*38-r*r)]);SEAT.push([31,32.71],[31,48],[23,48]);
   DIRS.forEach(d=>{const r=turned(SEAT,mk({color:0xebe8e1,metalness:0,roughness:.55}),64),w=new THREE.Mesh(waveSpring(24,31,16),mk({color:0xc9ced4,metalness:.5,roughness:.45}));alongAxis(r,d);alongAxis(w,d);w.position.copy(d).multiplyScalar(48);m.add(r,w);});}
-function ball(m){ // 02 the ball, L-port facing +X and +Z
+function ball(m){ // 02 the ball, L-port facing +X and +Z. In the valve it is turned to ports 1 and 4 (-X and +Z), the pair the lever points into, as the drawing has it
   const g=new THREE.Group(),R=38,a=Math.asin(25/R),rim=Math.sqrt(R*R-625),s=cutSphere(R,144,96,[[1,0,0,a],[0,0,1,a]]);g.add(new THREE.Mesh(slotted(s.upper,3.5,32),steel),new THREE.Mesh(s.lower,steel));
   const pm=mk({color:0x8d939b,roughness:.45,side:THREE.DoubleSide}),tube=new THREE.CylinderGeometry(25,25,rim,48,1,true);
   const tx=new THREE.Mesh(tube,pm);tx.rotation.z=H;tx.position.x=rim/2;const tz=new THREE.Mesh(tube,pm);tz.rotation.x=H;tz.position.z=rim/2;g.add(tx,tz);
   [V3(1,0,0),V3(0,0,1)].forEach(d=>{const lip=turned([[23.8,rim-1.6],[26.5,rim-1.6],[26.5,rim+.5],[23.8,rim+.5]],steel,64);alongAxis(lip,d);g.add(lip);});
   slotFaces(R,3.5,32,pm,g);m.add(g);return g;} // 7 wide, its floor 32 up
-const LEVER_YAW=-135*PI/180; // the lever lies along the diagonal between two branches, and the stem's 12 square is square to it
+const LEVER_YAW=-135*PI/180; // the lever lies along the diagonal between ports 1 and 4, the pair the ball opens, and the stem's 12 square is square to it
 function stemParts(m){ // 04 stem, 09 bonnet, 10 bonnet bolts, 05 packing, 06 gland nut, 07 lever, each at its assembled place
   const stem=new THREE.Group(),sm=mk({color:0xbfc4ca,roughness:.34});m.add(stem);
-  const sq=stemSquare(sm);sq.rotation.y=LEVER_YAW;const tang=new THREE.Mesh(new THREE.BoxGeometry(6,10,24),sm);tang.position.y=38;stem.add(cyl(9,43,156,sm,40),sq,tang);
+  const sq=stemSquare(sm);sq.rotation.y=LEVER_YAW;const tang=new THREE.Mesh(new THREE.BoxGeometry(24,10,6),sm);tang.position.y=38;stem.add(cyl(9,43,156,sm,40),sq,tang);
   const bonnet=new THREE.Group(),BN=[[9.5,88],[39.97,88],[39.97,100],[60,100],[60,114],[22,114],[22,140],[16,140],[16,130],[14,130],[14,112],[9.5,112]];m.add(bonnet);bonnet.add(turned(BN,steel,96));edges(BN,null,bonnet);
   let bb=null;BOLT_TH.forEach(t=>{const b=bonnetBolt();b.position.set(50*Math.cos(t),114,50*Math.sin(t));m.add(b);bb=bb||b;});
   [0,1,2].forEach(k=>{const p=turned([[9,0],[14,0],[14,4],[9,4]],mk({color:0xebe8e1,metalness:0,roughness:.6}),48);p.position.y=112+k*4;m.add(p);});
@@ -108,7 +108,7 @@ function stemParts(m){ // 04 stem, 09 bonnet, 10 bonnet bolts, 05 packing, 06 gl
    n the way its port faces: the same figure is true of the port opposite, so it is drawn on whichever of the two faces the reader; end: the figure sits past the line's end;
    off: left out while the side facing that way has its back to the reader ---------- */
 const MODELS={
-  valve:{c:45,R:190,build(m){body(m);ball(m);const s=stemParts(m);return [
+  valve:{c:45,R:190,build(m){body(m);ball(m).rotation.y=-H;const s=stemParts(m);return [
     {t:'163',obj:s.L,a:V3(0,170,0),b:V3(163,170,0),o:'w',ov:V3(0,1,0),od:22,s:1},
     {t:'A/F 36',obj:s.nut,c:V3(0,146,0),r:18,od:0,s:1},
     {t:'Ø120 × 52',obj:s.bonnet,c:V3(0,100,0),r:60,o:'w',ov:V3(0,-1,0),od:13,s:1},

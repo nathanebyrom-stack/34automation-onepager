@@ -5,7 +5,7 @@
 //   p 0.06-0.16  The section lifts off the paper; its hatched faces come up with it.
 //   p 0.16-0.42  Each branch's section sweeps round its own axis into a solid, the housing rises out of the section plane, the bonnet boss grows. Dark solid turns to 316 steel.
 //   p 0.40-0.56  The internals come down into the body in assembly order: seat springs, seats, ball, stem, bonnet, bonnet bolts, packing, gland nut, lever.
-//   p 0.60-0.84  It comes apart in the reverse order, each part by a path it could really take (top entry: the seats draw back 11 on their springs to let the ball past);
+//   p 0.60-0.84  It comes apart in the reverse order, each part by a path it could really take (top entry: the seats draw back 11 on their springs to let the ball past, then leave one port at a time, each with its spring);
 //                balloons and parts-list rows appear as each part clears. The flanges' bolts belong to the pipe joint, so they are not part of the valve.
 //   p 0.86-1.00  Hold: drag to turn, and the call to action.
 // Dimensions are the drawing's, 34A-0100 rev A and 34A-0107 rev D (js/sheet.js, 4 drawing units = 1 mm): bore Ø50, flange Ø165 x 18 with its Ø102 x 2 raised face, neck Ø80, hub Ø102.5
@@ -103,11 +103,13 @@ const BR_SKIP=[BR.length-2]; // no pencil circle where the section closes inside
 const fhMat=new THREE.MeshStandardMaterial({color:0x0b0c0e,metalness:.2,roughness:.8,transparent:true}); // the flanges' bolt holes: dark discs on both faces, once the flange is whole
 const QUARTERS=[[0,H],[0,-H],[PI,-H],[PI,H]],SEGS=30;
 const branches=[];
+// the corner that closes each branch inside the housing, [31,31], stands in the Ø80 bore above the port axis, where the ball comes out: take it back to the bore's wall
+function clearBore(geo){const p=geo.attributes.position;for(let i=0;i<p.count;i++){const h=p.getX(i),l=p.getZ(i);if(h>0&&Math.abs(p.getY(i)-31)<.01&&Math.abs(Math.hypot(h,l)-31)<.01)p.setY(i,Math.max(31,Math.sqrt(1600-l*l)));}}
 DIRS.forEach(d=>{
   const g=new THREE.Group(),z=new THREE.Vector3().crossVectors(UP,d);
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(UP,d,z));model.add(g);
   const sweeps=QUARTERS.map(([f0,df])=>{
-    const geo=revolve(BR,f0,df,SEGS),mesh=new THREE.Mesh(geo,bodyMat);geo.setDrawRange(0,0);g.add(mesh);
+    const geo=revolve(BR,f0,df,SEGS),mesh=new THREE.Mesh(geo,bodyMat);clearBore(geo);geo.setDrawRange(0,0);g.add(mesh);
     const cf=Math.cos(f0),cap=new THREE.Mesh(hatchUV(new THREE.ShapeGeometry(shapeOf(BR)),(r,a)=>[d.x*a+z.x*r*cf,d.z*a+z.z*r*cf]),capMat);g.add(cap);
     const lines=corners(BR,BR_SKIP).map(([r,a])=>{const l=new THREE.Line(arcLine(r,a,f0,df,SEGS),edgeMat);l.geometry.setDrawRange(0,0);g.add(l);return l;});
     return {mesh,cap,lines,f0,df};});
@@ -119,7 +121,8 @@ const RH=Math.hypot(75,51.25),asinA=r=>Math.asin(r/RH);
 const sph=cutSphere(RH,96,64,[[0,1,0,asinA(40)],[1,0,0,asinA(25)],[-1,0,0,asinA(25)],[0,0,1,asinA(25)],[0,0,-1,asinA(25)]]);
 const hsU=new THREE.Mesh(sph.upper,bodyMat),hsL=new THREE.Mesh(sph.lower,bodyMat);model.add(hsU,hsL);
 // the cavity inside it: Ø80 from the boss down to the port axis, closed by a round bottom, open where the four seat pockets (Ø62) run into it
-const cav=new THREE.Group();model.add(cav);cav.add(new THREE.Mesh(cutSphere(40,72,48,[[1,0,0,Math.asin(31/40)],[-1,0,0,Math.asin(31/40)],[0,0,1,Math.asin(31/40)],[0,0,-1,Math.asin(31/40)]]).lower,bodyMat));
+const SP=Math.asin(33/40); // a little over the pockets' 31: the sphere is cut on whole facets, and none may stand in the way of a seat
+const cav=new THREE.Group();model.add(cav);cav.add(new THREE.Mesh(cutSphere(40,72,48,[[1,0,0,SP],[-1,0,0,SP],[0,0,1,SP],[0,0,-1,SP]]).lower,bodyMat));
 (()=>{const N=96,pos=[],nor=[],idx=[];for(let i=0;i<=N;i++){const f=2*PI*i/N,x=40*Math.cos(f),z=40*Math.sin(f),q=Math.min(Math.abs(x),Math.abs(z));pos.push(x,Math.sqrt(961-q*q),z,x,60,z);nor.push(-x/40,0,-z/40,-x/40,0,-z/40);if(i<N){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setIndex(idx);cav.add(new THREE.Mesh(g,bodyMat));})();
 // the housing's own section, four hatched walls between the seat pockets, flat in the section plane until the housing rises out of it
@@ -165,27 +168,27 @@ function stemSquare(mat){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.Bo
 function partMat(o){return mk(Object.assign({transparent:true,opacity:1},o));}
 const parts={};
 function part(id,mat){const g=new THREE.Group();g.userData.mats=[mat];model.add(g);parts[id]=g;return g;}
-// 02 ball, L-port facing +X and +Z
+// 02 ball: an L-port, built facing +X and +Z, then turned to ports 1 and 4 (-X and +Z). The drawing's rule is that the lever points into the open pair, here its 4-1 position
 {const m=partMat({side:THREE.DoubleSide}),g=part('ball',m),R=38,a=Math.asin(25/R),rim=Math.sqrt(R*R-625); // rim: how far out along a port its edge lies (28.6)
   const s=cutSphere(R,144,96,[[1,0,0,a],[0,0,1,a]]);g.add(new THREE.Mesh(slotted(s.upper,3.5,32),m),new THREE.Mesh(s.lower,m));
   const pm=partMat({color:0x8d939b,roughness:.45,side:THREE.DoubleSide});g.userData.mats.push(pm);
   const tube=new THREE.CylinderGeometry(25,25,rim,48,1,true);
   const tx=new THREE.Mesh(tube,pm);tx.rotation.z=H;tx.position.x=rim/2;const tz=new THREE.Mesh(tube,pm);tz.rotation.x=H;tz.position.z=rim/2;g.add(tx,tz);
   [V3(1,0,0),V3(0,0,1)].forEach(d=>{const lip=turned([[23.8,rim-1.6],[26.5,rim-1.6],[26.5,rim+.5],[23.8,rim+.5]],m,64);alongAxis(lip,d);g.add(lip);}); // a turned lip round each port
-  slotFaces(R,3.5,32,pm,g);} // the slot the stem drives: 7 wide, its floor 32 up
+  slotFaces(R,3.5,32,pm,g);g.rotation.y=-H;} // the slot the stem drives: 7 wide, its floor 32 up
 // 03 seat rings, one in each port, pressed against the ball: an SR38 band from Ø46 to Ø52, a 45° chamfer out to Ø62, the back face 48 from the centre
 const SEAT=[];for(let r=23;r<=26;r+=.5)SEAT.push([r,Math.sqrt(38*38-r*r)]);SEAT.push([31,32.71],[31,48],[23,48]);
 const seats=DIRS.map((d,i)=>{const m=partMat({color:0xebe8e1,metalness:0,roughness:.55}),g=part('seat'+i,m),inner=new THREE.Group();
-  inner.add(turned(SEAT,m,64));alongAxis(inner,d);g.add(inner);g.userData.dir=d;g.userData.inner=inner;g.userData.w=[.58+i*.06,.76+i*.06];return g;});
+  inner.add(turned(SEAT,m,64));alongAxis(inner,d);g.add(inner);g.userData.dir=d;g.userData.inner=inner;g.userData.w=[.58+i*.22/3,.78+i*.22/3];return g;});
 // 08 seat springs, one behind each seat, 48 to 64 from the centre
 const spGeo=waveSpring(24,31,16),springs=DIRS.map((d,i)=>{const m=partMat({color:0xc9ced4,metalness:.5,roughness:.45}),g=part('sp'+i,m),inner=new THREE.Group();
-  inner.add(new THREE.Mesh(spGeo,m));alongAxis(inner,d);g.add(inner);g.userData.dir=d;g.userData.inner=inner;g.userData.w=[.66+i*.05,.84+i*.05];return g;});
-const LEVER_YAW=-135*PI/180; // the lever lies along the diagonal between two branches
+  inner.add(new THREE.Mesh(spGeo,m));alongAxis(inner,d);g.add(inner);g.userData.dir=d;g.userData.inner=inner;g.userData.w=seats[i].userData.w;return g;});
+const LEVER_YAW=-135*PI/180; // the lever lies along the diagonal between ports 1 and 4, the pair the ball opens
 // 04 stem
 {const m=partMat({color:0xbfc4ca,roughness:.34}),g=part('stem',m);
   g.add(cyl(9,43,156,m,40));
   const sq=stemSquare(m);sq.rotation.y=LEVER_YAW;g.add(sq); // 12 A/F, square to the lever it drives
-  const tang=new THREE.Mesh(new THREE.BoxGeometry(6,10,24),m);tang.position.y=38;g.add(tang);}
+  const tang=new THREE.Mesh(new THREE.BoxGeometry(24,10,6),m);tang.position.y=38;g.add(tang);}
 // 09 bonnet: spigot into the body, flange, stuffing box (passage Ø19, packing bore Ø28, gland thread M32)
 {const m=partMat({}),g=part('bonnet',m);
   g.add(turned([[9.5,88],[39.97,88],[39.97,100],[60,100],[60,114],[22,114],[22,140],[16,140],[16,130],[14,130],[14,112],[9.5,112]],m,96));
@@ -308,12 +311,13 @@ function place(e){
   packs.forEach((g,k)=>g.position.y=(392+k*14)*le(W_.pk));
   bBolts.forEach(g=>g.position.y=LIFT.bb*le(W_.bb));
   parts.bonnet.position.y=LIFT.bonnet*le(W_.bonnet);parts.stem.position.y=LIFT.stem*le(W_.stem);parts.ball.position.y=LIFT.ball*le(W_.ball);
-  // the seats draw back 11 into their pockets before the ball goes by, squeezing the springs. Then each seat, and the spring behind it, goes in to the middle, up the bore and out to its place above the body
-  const back=ease(seg(e,.38,.46));
-  seats.forEach((g,i)=>{const d=g.userData.dir,t=seg(e,g.userData.w[0],g.userData.w[1]);leave(g.userData.inner,d,t,11*back,-38,50);
-    const p=springs[i],u=seg(e,p.userData.w[0],p.userData.w[1]),k=1-11/16*back*(1-smooth(seg(t,0,.2)));p.userData.inner.scale.y=k;leave(p.userData.inner,d,u,48+16*(1-k),-8,108);});
+  // the seats draw back 11 into their pockets before the ball goes by, squeezing the springs. Then each seat leaves with the spring behind it, one port at a time: in to the middle,
+  // up the bore, and out to its place above the body. The spring stays behind its seat all the way, so neither passes through the other
+  const back=11*ease(seg(e,.38,.46));
+  seats.forEach((g,i)=>{const d=g.userData.dir,t=seg(e,g.userData.w[0],g.userData.w[1]),in_=ease(seg(t,0,.3)),out=ease(seg(t,.7,1)),x=lerp(back,-46,in_),y=150*ease(seg(t,.3,.7)),o=springs[i].userData.inner; // x: how far the seat is from its working place, outwards
+    g.userData.inner.position.copy(d).multiplyScalar(lerp(x,50,out));g.userData.inner.position.y=y;
+    o.scale.y=1-Math.max(x,0)/16;o.position.copy(d).multiplyScalar(lerp(48+x,108,out));o.position.y=y;}); // squeezed between its seat and the pocket's end, 64 from the centre, until the seat comes forward
 }
-function leave(o,d,t,a,b,c){o.position.copy(d).multiplyScalar(lerp(lerp(a,b,ease(seg(t,0,.3))),c,ease(seg(t,.7,1))));o.position.y=150*ease(seg(t,.3,.7));} // a: how far out along its port it starts, b: in the middle, c: at the end
 function fade(g,o){g.visible=o>.002;g.userData.mats.forEach(m=>{m.opacity=o;const tr=o<.999;if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true;}m.depthWrite=!tr||o>.6;});}
 
 /* ---------- balloons and the parts list ---------- */
