@@ -363,7 +363,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .w3d-head{display:grid;gap:10px;justify-items:start;margin:0 0 20px}
 .w3d-head .h3{margin:0;font-family:var(--f-disp);text-wrap:balance;color:var(--silver);font-size:clamp(20px,2.4vw,28px)}
 .w3d-head p{margin:0;color:var(--steel)}
-.w3d-rows{margin-top:clamp(28px,3.6vw,44px)}
+.w3d-rows{margin-top:0}
 .w3d-lede{margin:0 0 22px;color:var(--silver);font-size:clamp(16px,1.35vw,18px);line-height:1.5;max-width:46ch}
 .w3d-why{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 .w3d-why li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;align-items:baseline}
