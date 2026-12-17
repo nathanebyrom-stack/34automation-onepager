@@ -143,6 +143,7 @@ The valve's drawing (34A-0100, rev A) moved to EN 1092-1 PN16 flanges after this
 | Lever | grip top at 176 | hub, stem and grip flush at 170; 163 from the stem's axis to its end |
 | 34A-0107 | rev C, parallelism 0.02, Ra 1.6 on the faces | rev D, parallelism 0.1, Ra 6.3 on the raised faces |
 
+- What lifts off the stem can go back over it: the lever's hub has a 12.4 square hole right through for the stem's 12 square (both edges broken by 0.5, so the fit reads as a steady line), and the gland nut is bored Ø19.2 right through. The stem's square is turned to line up with the lever.
 - `js/motion.js` and `js/models.js` each build these parts from their own copy of the profiles: change both together, and `js/sheet.js` with them.
 - The explode now draws the seats back 11 into their pockets before the ball goes by.
 - Scroll lengths, stage timings, camera and lighting are as they were. No new Three.js class, so `scripts/vendor-three.mjs` was not run.

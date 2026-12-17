@@ -60,6 +60,15 @@ function waveSpring(r0,r1,len){const pos=[],idx=[],N=4,S=96,th=.7,pit=len/N,amp=
   for(let k=0;k<N;k++){const b=pos.length/3;for(let i=0;i<=S;i++){const f=2*PI*i/S,y=pit*(k+.5)+amp*Math.sin(3*f+(k%2?PI:0));[[r0,-th/2],[r1,-th/2],[r1,th/2],[r0,th/2]].forEach(([r,o])=>pos.push(r*Math.sin(f),y+o,r*Math.cos(f)));}
     for(let i=0;i<S;i++)for(let e=0;e<4;e++){const a=b+i*4+e,c=b+i*4+(e+1)%4;idx.push(a,a+4,c,c,a+4,c+4);}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+// a block or a nut with a hole right through it, from y0 to y1: O is its outline and I the hole's, each a ring() of the same number of points. open: the outside is drawn by something else. M: the hole's outline at its two mouths, where its edges are broken by c
+const ring=(n,R,N,t0=0)=>Array.from({length:N},(_,i)=>{const t=2*PI*i/N,w=2*PI/n,r=R*Math.cos(w/2)/Math.cos(w/2-t%w);return [r*Math.sin(t+t0),r*Math.cos(t+t0)];}); // N points round an n-sided outline whose corners are R out
+function bored(O,I,y0,y1,mat,open,M=I,c=0){const p=[],q=(a,ya,b,yb,c,yc,d,yd)=>p.push(a[0],ya,a[1],b[0],yb,b[1],c[0],yc,c[1],a[0],ya,a[1],c[0],yc,c[1],d[0],yd,d[1]);
+  O.forEach((o,i)=>{const k=(i+1)%O.length,o2=O[k],h=I[i],h2=I[k],e=M[i],e2=M[k];if(!open)q(o,y0,o2,y0,o2,y1,o,y1);q(h2,y0+c,h,y0+c,h,y1-c,h2,y1-c);q(o,y1,o2,y1,e2,y1,e,y1);q(o2,y0,o,y0,e,y0,e2,y0);
+    if(c){q(e,y1,e2,y1,h2,y1-c,h,y1-c);q(e2,y0,e,y0,h,y0+c,h2,y0+c);}});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.computeVertexNormals();return new THREE.Mesh(g,mat);}
+// the stem's square end, 12 A/F from 156 to 170, its top edge broken by .5. With the hub's hole broken to match, the fit shows as one steady line; a bare 0.2 gap is finer than a pixel and crawls as it turns
+function stemSquare(mat){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(12,13.5,12),mat),c=new THREE.CylinderGeometry(5.5*Math.SQRT2,6*Math.SQRT2,.5,4).toNonIndexed();c.computeVertexNormals();
+  const t=new THREE.Mesh(c,mat);b.position.y=162.75;t.position.y=169.75;t.rotation.y=PI/4;g.add(b,t);return g;}
 
 /* ---------- the parts, as js/motion.js builds them. Sizes are the drawing's, 34A-0100 rev A (mm): face to face 230, flange Ø165 x 18 with its Ø102 x 2 raised face,
    4x Ø18 on PCD 125, bore Ø50, neck Ø80, hub Ø102.5 with a 45° taper, seat pocket Ø62 to 64 from the centre, ball SØ76, stem Ø18 x 137, 170 from the port axis to the top ---------- */
@@ -80,15 +89,17 @@ function ball(m){ // 02 the ball, L-port facing +X and +Z
   const tx=new THREE.Mesh(tube,pm);tx.rotation.z=H;tx.position.x=rim/2;const tz=new THREE.Mesh(tube,pm);tz.rotation.x=H;tz.position.z=rim/2;g.add(tx,tz);
   [V3(1,0,0),V3(0,0,1)].forEach(d=>{const lip=turned([[23.8,rim-1.6],[26.5,rim-1.6],[26.5,rim+.5],[23.8,rim+.5]],steel,64);alongAxis(lip,d);g.add(lip);});
   slotFaces(R,3.5,32,pm,g);m.add(g);return g;} // 7 wide, its floor 32 up
+const LEVER_YAW=-135*PI/180; // the lever lies along the diagonal between two branches, and the stem's 12 square is square to it
 function stemParts(m){ // 04 stem, 09 bonnet, 10 bonnet bolts, 05 packing, 06 gland nut, 07 lever, each at its assembled place
-  const stem=new THREE.Group(),sm=mk({color:0xbfc4ca,roughness:.34,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});m.add(stem); // the offset: its top is flush with the lever's
-  const sq=new THREE.Mesh(new THREE.BoxGeometry(12,14,12),sm);sq.position.y=163;const tang=new THREE.Mesh(new THREE.BoxGeometry(6,10,24),sm);tang.position.y=38;stem.add(cyl(9,43,156,sm,40),sq,tang);
+  const stem=new THREE.Group(),sm=mk({color:0xbfc4ca,roughness:.34});m.add(stem);
+  const sq=stemSquare(sm);sq.rotation.y=LEVER_YAW;const tang=new THREE.Mesh(new THREE.BoxGeometry(6,10,24),sm);tang.position.y=38;stem.add(cyl(9,43,156,sm,40),sq,tang);
   const bonnet=new THREE.Group(),BN=[[9.5,88],[39.97,88],[39.97,100],[60,100],[60,114],[22,114],[22,140],[16,140],[16,130],[14,130],[14,112],[9.5,112]];m.add(bonnet);bonnet.add(turned(BN,steel,96));edges(BN,null,bonnet);
   let bb=null;BOLT_TH.forEach(t=>{const b=bonnetBolt();b.position.set(50*Math.cos(t),114,50*Math.sin(t));m.add(b);bb=bb||b;});
   [0,1,2].forEach(k=>{const p=turned([[9,0],[14,0],[14,4],[9,4]],mk({color:0xebe8e1,metalness:0,roughness:.6}),48);p.position.y=112+k*4;m.add(p);});
-  const nut=new THREE.Group(),n=cyl(36/Math.sqrt(3),140,152,steel,6);const top=new THREE.Mesh(new THREE.CircleGeometry(9.6,24),holeMat);top.rotation.x=-H;top.position.y=152.05;nut.add(n,top,turned([[9.6,124],[13.75,124],[13.75,130],[16,130],[16,140],[9.6,140]],steel,48));m.add(nut); // hex 36 A/F, M32 spigot, plain nose on the packing
-  const L=new THREE.Group();L.rotation.y=-135*PI/180;m.add(L);
-  const hub=new THREE.Mesh(new THREE.BoxGeometry(30,14,30),steel);hub.position.y=163;const bar=new THREE.Mesh(new THREE.BoxGeometry(97,6,22),steel);bar.position.set(62.5,160,0);
+  const nut=new THREE.Group(),R=36/Math.sqrt(3),n=new THREE.Mesh(new THREE.CylinderGeometry(R,R,12,6,1,true),steel);n.position.y=146;nut.add(n,bored(ring(6,R,48),ring(48,9.6,48),140,152,steel,true),turned([[9.6,124],[13.75,124],[13.75,130],[16,130],[16,140],[9.6,140]],steel,48));m.add(nut); // hex 36 A/F, M32 spigot, plain nose on the packing, bored Ø19.2 right through
+  const L=new THREE.Group();L.rotation.y=LEVER_YAW;m.add(L);
+  const hub=bored(ring(4,15*Math.SQRT2,4,PI/4),ring(4,6.2*Math.SQRT2,4,PI/4),156,170,steel,false,ring(4,6.7*Math.SQRT2,4,PI/4),.5); // 30 x 30 x 14, with a 12.4 square hole right through for the stem
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(97,6,22),steel);bar.position.set(62.5,160,0);
   const grip=new THREE.Mesh(new THREE.CylinderGeometry(10,10,52,24),mk({color:0x1a1b1e,metalness:0,roughness:.62}));grip.rotation.z=H;grip.position.set(137,160,0);L.add(hub,bar,grip); // the bar's last 52, 16 wide, is inside the grip
   return {stem,bonnet,bb,nut,L};}
 
