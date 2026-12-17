@@ -7,9 +7,9 @@
   var home=location.pathname==='/'||location.pathname==='/index.html',h=home?'':'/';
   var here=location.pathname.replace(/index\.html$/,'');
   var links=[
-    ['Services',h+'#offer'],['Automations',h+'#services'],['Why us',h+'#why'],
-    ['News','/news/'],['Reviews',h+'#reviews'],['Client area','/clients/'],['Website report',h+'#report'],
-    ['Contact us',h+'#contact',1]   // names and order follow the header (Nathan, 26 Nov 2026); Work left out
+    ['Services & automations',h+'#offer'],['Why 34',h+'#why'],
+    ['Latest news','/news/'],['Free resources',h+'#report'],['Reviews',h+'#reviews'],['Client area','/clients/'],
+    ['Contact us',h+'#contact',1]   // names and order follow the header (Nathan's menu of 16 Dec 2026). "Our story" joins as item 2 when that section exists; Work left out
   ];
   var btn=document.createElement('button');
   btn.type='button';btn.className='mbtn';btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','mnav');
