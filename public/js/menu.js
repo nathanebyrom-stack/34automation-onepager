@@ -7,7 +7,7 @@
   var home=location.pathname==='/'||location.pathname==='/index.html',h=home?'':'/';
   var here=location.pathname.replace(/index\.html$/,'');
   var links=[
-    ['Services & automations',h+'#offer'],['Why 34',h+'#why'],
+    ['Services & automations',h+'#offer'],['Our story',h+'#story'],['Why 34',h+'#why'],
     ['Latest news','/news/'],['Free resources',h+'#report'],['Reviews',h+'#reviews'],['Client area','/clients/'],
     ['Contact us',h+'#contact',1]   // names and order follow the header (Nathan's menu of 16 Dec 2026). "Our story" joins as item 2 when that section exists; Work left out
   ];
