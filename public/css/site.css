@@ -338,7 +338,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .row2 a.site:hover{border-color:var(--gold)}
 .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--edge);color:var(--steel);white-space:nowrap}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--steel)}
-.pill.live{--live:#2BD46B;--live-rgb:43,212,107;color:var(--live);border-color:rgba(var(--live-rgb),.55)}
+.pill.live{--live:#2BD46B;--live-rgb:43,212,107;color:var(--live);border-color:var(--gold)}
 .pill.live i{background:var(--live);box-shadow:0 0 0 0 rgba(var(--live-rgb),.7);animation:live-dot 1.6s ease-in-out infinite}
 @keyframes live-dot{0%{opacity:1;box-shadow:0 0 0 0 rgba(var(--live-rgb),.7)}50%{opacity:.35}70%{box-shadow:0 0 0 7px rgba(var(--live-rgb),0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(var(--live-rgb),0)}}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .pill.live{--live:#15803D;--live-rgb:21,128,61}}
@@ -373,8 +373,12 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .w3d-go{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-top:28px}
 .w3d-go a.site{font-family:var(--f-mono);font-size:13px;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(var(--gold-rgb),.4)}
 .w3d-go a.site:hover{border-color:var(--gold)}
-/* desktop: the picture box is as tall as the text beside it (Nathan, 17 Dec 2026); the still sits whole inside it on its own background colour */
-@media (min-width:821px){.w3d{align-items:stretch}.w3d-fig{aspect-ratio:auto;height:100%;min-height:0}.w3d-fig img{position:absolute;inset:0;object-fit:contain}}
+/* the picture box and the write-up beside it are the same height on desktop (Nathan, 17 Dec 2026): the picture sets it, the button sits on its bottom edge */
+.w3d-txt{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.w3d-txt .h3{margin:0;font-family:var(--f-disp);text-wrap:balance;color:var(--silver);font-size:clamp(20px,2.4vw,28px)}
+.w3d-txt p{margin:0;color:var(--steel);max-width:62ch}
+.w3d-txt .btn{margin-top:auto}
+@media (min-width:821px){.w3d{align-items:stretch}}
 @media (max-width:820px){.w3d{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.w3d-fig img{transition:none}.w3d-fig:hover img{transform:none}}
 .work .note{margin-top:22px;color:var(--steel);font-size:14px}
