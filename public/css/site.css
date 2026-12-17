@@ -377,7 +377,8 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .w3d-txt{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .w3d-txt .h3{margin:0;font-family:var(--f-disp);text-wrap:balance;color:var(--silver);font-size:clamp(20px,2.4vw,28px)}
 .w3d-txt p{margin:0;color:var(--steel);max-width:62ch}
-.w3d-txt .btn{margin-top:auto}
+.w3d-txt a.site{font-family:var(--f-mono);font-size:13px;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(var(--gold-rgb),.4)}
+.w3d-txt a.site:hover{border-color:var(--gold)}
 /* pump picture on the right at about half its first size (Nathan, 17 Dec 2026); it takes the height of the write-up and the still sits whole inside it */
 @media (min-width:821px){.w3d{grid-template-columns:minmax(0,1fr) clamp(250px,27%,330px);align-items:stretch}.w3d-fig{order:2;aspect-ratio:auto;min-height:210px}.w3d-fig img{position:absolute;inset:0;object-fit:contain}.w3d-fig .tag{display:none}}
 /* phones: the picture is only a way in, so it is a small tile (Nathan, 17 Dec 2026) */
