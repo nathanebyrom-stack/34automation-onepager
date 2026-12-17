@@ -747,3 +747,10 @@ a.tel{white-space:nowrap} /* the business mobile never splits across two lines (
 .bar .ride b{flex:none;padding-left:6px;font-family:var(--f-disp);font-style:italic;font-weight:600;font-stretch:112%;font-size:26px;letter-spacing:.03em;color:#D4D8DD;text-shadow:0 0 6px rgba(212,216,221,.8),0 0 18px rgba(212,216,221,.8),0 1px 10px rgba(14,15,17,.8)} /* 11 Dec: doubled, silver glow at 80% */
 .stage .bar .ride{padding-right:var(--gr)}
 html:not(.film) .stage .bar .ride{display:none} /* no film, nothing to push */
+
+/* guide prices for the standard models: each one links to its model */
+.prices{list-style:none;display:flex;flex-wrap:wrap;gap:8px 10px;margin:14px 0 0;padding:0}
+.prices a{display:inline-flex;gap:10px;align-items:baseline;padding:8px 12px;border:1px solid var(--edge);border-radius:4px;color:var(--silver);text-decoration:none;font-size:14px;line-height:1.3}
+.prices a b{font-family:var(--f-mono);font-weight:500;font-size:13px;color:var(--gold);white-space:nowrap}
+.prices a:hover,.prices a:focus-visible{border-color:var(--gold)}
+.prices-note{margin:12px 0 0;color:var(--steel);font-size:13.5px;line-height:1.55;max-width:68ch}
