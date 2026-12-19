@@ -93,6 +93,11 @@ export function md(src) {
 const cover = (p, cls, lazy = true) => (p.image ? `<img class="${cls}" src="/news/img/${p.image}" alt="${esc(p.imageAlt)}" width="1600" height="900"${lazy ? ' loading="lazy"' : ""} decoding="async">` : "");
 const card = (p, h = "h3", rv = " rv") => `<article class="ncard${rv}${p.image ? " has-img" : ""}">${cover(p, "ncov")}<span class="lbl">${esc(longDate(p.date))} <b>·</b> ${esc(p.author)}</span><${h} class="h3"><a href="/news/${p.slug}/">${esc(p.title)}</a></${h}><p>${esc(p.summary)}</p><span class="more" aria-hidden="true">Read it</span></article>`;
 
+// /news/ (Nathan, 5 Dec 2026, Dollar's plan claude/34-team/dollar/2026-12-05-news-archive-plan.md): the newest post leads as one
+// wide card, and every older post stays listed below it in the Archive, newest first. Posts are add-only: nothing is ever replaced.
+const lead = (p) => `<article class="ncard lead${p.image ? " has-img" : ""}">${cover(p, "ncov", false)}<div class="lt"><span class="lbl">${esc(longDate(p.date))} <b>·</b> ${esc(p.author)}</span><h2 class="h3"><a href="/news/${p.slug}/">${esc(p.title)}</a></h2><p>${esc(p.summary)}</p><span class="more" aria-hidden="true">Read it</span></div></article>`;
+const archiveRow = (p) => `<li class="nrow${p.image ? " has-img" : ""}"><span class="lbl"><time datetime="${p.date}">${esc(longDate(p.date))}</time></span><div class="nt"><h3 class="h3"><a href="/news/${p.slug}/">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p></div>${p.image ? `<img class="nth" src="/news/img/${p.image}" alt="" width="1600" height="900" loading="lazy" decoding="async">` : ""}</li>`;
+
 // Home page strip: the three newest. Nothing at all while there are no posts.
 export function homeStrip(posts) {
   if (!posts.length) return "";
@@ -115,8 +120,13 @@ export function listPage(posts, site) {
   const body = `    <span class="lbl">News <b>/</b> Weekly</span>
     <h1 class="h2">News</h1>
     <p class="lede">Articles for UK engineering firms on websites, marketing and winning more of the right work. A new one every week.</p>
-    ${posts.length ? `<div class="ngrid list">${posts.map((p) => card(p, "h2", "")).join("")}</div>` : `<div class="empty"><span class="lbl">First post</span><p>The first article is on its way. Check back soon.</p></div>`}`;
-  const ld = { "@context": "https://schema.org", "@type": "Blog", name: "34 Automation News", url: `${site}/news/`, publisher: { "@type": "Organization", name: "34 Automation", url: `${site}/` } };
+    ${posts.length ? lead(posts[0]) : `<div class="empty"><span class="lbl">First post</span><p>The first article is on its way. Check back soon.</p></div>`}${posts.length > 1 ? `
+    <section class="narch-s" id="archive" aria-labelledby="archive-h">
+      <h2 class="kick" id="archive-h"><span>Archive</span></h2>
+      <ol class="narch">${posts.slice(1).map(archiveRow).join("")}</ol>
+    </section>` : ""}`;
+  const ld = { "@context": "https://schema.org", "@type": "Blog", name: "34 Automation News", url: `${site}/news/`, publisher: { "@type": "Organization", name: "34 Automation", url: `${site}/` },
+    blogPost: posts.map((p) => ({ "@type": "BlogPosting", headline: p.title, url: `${site}/news/${p.slug}/`, datePublished: p.date })) };
   return {
     title: "News | 34 Automation",
     desc: "Weekly articles from 34 Automation for UK engineering firms: websites, marketing and winning more of the right work.",
@@ -129,7 +139,8 @@ export function listPage(posts, site) {
 export function postPage(p, posts, site) {
   const i = posts.indexOf(p), newer = posts[i - 1], older = posts[i + 1];
   const url = `${site}/news/${p.slug}/`;
-  const body = `    <nav class="crumb" aria-label="Breadcrumb"><a href="/news/">News</a></nav>
+  // breadcrumb: the newest post sits under News; every older one is in the Archive (/news/#archive)
+  const body = `    <nav class="crumb" aria-label="Breadcrumb"><a href="/news/">News</a>${i > 0 ? ` <b>/</b> <a class="ar" href="/news/#archive">Archive</a>` : ""}</nav>
     <article class="post">
       <span class="lbl"><time datetime="${p.date}">${esc(longDate(p.date))}</time> <b>·</b> ${esc(p.author)}</span>
       <h1 class="h2">${esc(p.title)}</h1>

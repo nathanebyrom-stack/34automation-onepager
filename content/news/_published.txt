@@ -1,0 +1,4 @@
+# News posts that have gone live, one file name per line (without .md). Add-only: never delete a line.
+# The build stops if a post listed here has no file in content/news/ or is back to draft (scripts/build.mjs).
+# Withdrawing a post on purpose: docs/news-guide.md, "Archive".
+engineering-company-website-word-of-mouth
