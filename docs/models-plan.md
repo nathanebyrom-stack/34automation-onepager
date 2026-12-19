@@ -18,6 +18,8 @@
 
 **Checking:** `node scripts/build.mjs`, start the `34automation-onepager` preview (restart after every build; it holds files in memory), then `node scripts/qa/models-probe.mjs http://localhost:8790/models/ 1512 900 d` for screenshots of all four with and without dimensions, a drag, and Day. The in-app Browser pane does not animate; headless Chrome does.
 
+**To the valve's current drawing (15 Dec 2026).** All four models follow 34A-0100 rev A: flange Ø165 × 18, 4× Ø18 on PCD 125, face to face 230, stem Ø18 × 137, lever 163 from the stem's axis. The full list of what moved is at the foot of `docs/valve-motion-plan.md`. The flange model is now cut across the neck, where the taper starts. The flange bolts are left out: they belong to the pipe joint, not the valve. A figure measured at a port (Ø165, Ø50 H7) is drawn on whichever of two opposite ports faces the reader, and no figure lands on the card's own label.
+
 ## 16 Dec 2026: 04 becomes "Explore our work", and the pump set is added
 
 **Goal (Nathan, 16 Dec 2026):** change 04 to "explore our work, real websites and a 3D modelling section designed to inspire our clients", giving "the practical reasons behind modelling, saving time on calls for a spare part or a customer trying to explain something. It allows for interaction and confidence that they're talking about the same part", and "have the new pump model added".
