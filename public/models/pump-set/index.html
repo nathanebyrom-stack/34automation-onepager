@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Process pump set, interactive 3D teardown | 34 Automation</title>
+<meta name="description" content="A process pump set you can turn, take apart, section and measure in the browser, with a numbered parts list. A demonstration of how 34 Automation could present your products.">
+<link rel="canonical" href="{{SITE_URL}}/models/pump-set/">
+<meta name="theme-color" content="#0E0F11">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="./app.css?v={{BUILD}}">
+<link rel="stylesheet" href="./app-extra.css?v={{BUILD}}">
+<link rel="stylesheet" href="./site-bar.css?v={{BUILD}}">
+</head>
+<body>
+<header id="bar34">
+  <a class="b-logo" href="/" aria-label="34 Automation, home"><img src="/img/logo.svg" alt="34 Automation" width="165" height="24"></a>
+  <a class="b-back" href="/models/"><span aria-hidden="true">←</span> <span class="l">Models and more</span><span class="s">Models</span></a>
+  <a class="b-go" href="/#contact"><span class="l">Start a conversation</span><span class="s">Contact us</span></a>
+</header>
+<noscript><p style="padding:24px;font:16px/1.5 system-ui,sans-serif">This 3D model needs JavaScript switched on. <a href="/models/">Back to Models and more</a>.</p></noscript>
+<div id="app">
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div id="labels"></div>
+    <div id="toolbar" role="toolbar" aria-label="Viewer tools">
+      <div class="tgroup">
+        <button data-view="iso" title="Isometric view">Iso</button>
+        <button data-view="front" title="Front view">Front</button>
+        <button data-view="top" title="Top view">Top</button>
+        <button data-view="drive" title="View from the drive end">Drive end</button>
+        <button id="bReset" title="Back to the assembled set">Reset</button>
+      </div>
+      <div class="tgroup">
+        <button id="bCut" aria-pressed="false" title="Section cut">Section</button>
+        <button id="bDims" aria-pressed="false" title="Show key dimensions">Dimensions</button>
+        <button id="bBal" aria-pressed="false" title="Show item numbers">Numbers</button>
+        <button id="bMeas" aria-pressed="false" title="Measure between two points">Measure</button>
+        <button id="bXray" aria-pressed="false" title="See through the casings">X-ray</button>
+      </div>
+      <div class="tgroup">
+        <button id="bRun" aria-pressed="false" title="Run the pump: rotating parts and flow">&#9654; Run</button>
+        <button id="bStrip" aria-pressed="false" title="Guided strip-down, step by step">Strip-down</button>
+        <button id="bSrc" title="Standards and sources for the dimensions">Sources</button>
+        <button id="bPhoto" hidden title="Show the reference photo">Photo</button>
+      </div>
+      <div id="runbar" class="tgroup" hidden><span class="lbl">Speed</span><input id="runSpeed" type="range" min="10" max="300" step="5" value="100" aria-label="Running speed"><span class="legend">Clockwise viewed from the drive end &middot; slowed for clarity &middot; flow path illustrative</span></div>
+      <div id="cutbar" class="tgroup" hidden>
+        <span class="lbl">Cut plane</span>
+        <button data-axis="z" class="on">Z</button><button data-axis="x">X</button><button data-axis="y">Y</button>
+        <input id="cutPos" type="range" min="-200" max="200" step="1" value="0" aria-label="Cut plane position">
+        <output id="cutOut">0 mm</output>
+        <button id="cutFlip" title="Flip the cut side">Flip</button>
+      </div>
+      <div id="dimbar" class="tgroup" hidden><span class="legend">Pump: ISO 2858 &middot; Flanges: EN 1092-2 PN16 &middot; Bearings: ISO 15 &middot; Motor: IEC 60072-1 &middot; <em>amber = illustrative</em></span></div>
+      <div id="measbar" class="tgroup" hidden><span id="measOut">Tap two points on the model</span><button id="measClear">Clear</button></div>
+    </div>
+    <div id="hint" hidden><span>Drag to orbit, pinch to zoom, tap a part</span><button id="hintClose" aria-label="Dismiss hint">&times;</button></div>
+    <div id="explodebar">
+      <button id="bPlay" title="Play the strip-down">&#9654; Explode</button>
+      <input id="ex" type="range" min="0" max="1000" step="1" value="0" aria-label="Explode amount">
+      <span id="exStage">Assembled</span>
+    </div>
+    <div id="stripcard" hidden>
+      <div class="stHead"><span id="stCount">Step 1</span><span class="stTag">Typical sequence, illustrative</span><button id="stExit" title="Leave the strip-down">&times;</button></div>
+      <h3 id="stTitle"></h3>
+      <p id="stText"></p>
+      <div class="stBtns"><button id="stPrev">&#9664; Previous</button><button id="stAuto">&#9654; Play</button><button id="stNext" class="pri">Next &#9654;</button></div>
+    </div>
+    <div id="note">Generic illustrative model. Standard dimensions per ISO 2858, EN 1092-2, ISO 15, IEC 60072-1; other sizes illustrative.</div>
+    <div id="loading">Building the model&hellip;</div>
+  </div>
+  <aside id="panel">
+    <button id="sheetHandle" aria-label="Open or close the parts list"><span class="grip"></span><span id="sheetTitle">Parts list</span></button>
+    <header>
+      <h1>Process pump set</h1>
+      <p class="sub">Interactive teardown &middot; ISO 2858 pump 65-40-200, spacer coupling, IEC 132S motor</p>
+      <input id="search" type="search" placeholder="Search parts, materials, standards" aria-label="Search parts">
+    </header>
+    <div id="detail" hidden></div>
+    <div id="list"></div>
+  </aside>
+</div>
+<div id="intro" hidden>
+  <div class="introCard">
+    <p class="eyebrow">From a real photo to a working model</p>
+    <h2>Process pump set: interactive teardown</h2>
+    <figure><img id="introImg" alt="Reference photograph of an end-suction centrifugal pump set"><figcaption id="introCredit"></figcaption></figure>
+    <p class="introText">This is the kind of machine the model is based on. The 3D model is generic: key sizes follow published standards, and everything else is marked illustrative.</p>
+    <button id="introGo">Explore the model</button>
+  </div>
+</div>
+<div id="sources" hidden>
+  <div class="srcCard">
+    <div class="srcHead"><h2>Standards and sources</h2><button id="srcClose" aria-label="Close">&times;</button></div>
+    <div id="srcBody"><p>Loading&hellip;</p></div>
+  </div>
+</div>
+<script type="module" src="./app.js?v={{BUILD}}"></script>
+</body>
+</html>

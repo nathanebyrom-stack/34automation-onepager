@@ -338,7 +338,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .row2 a.site:hover{border-color:var(--gold)}
 .pill{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--edge);color:var(--steel);white-space:nowrap}
 .pill i{width:7px;height:7px;border-radius:50%;background:var(--steel)}
-.pill.live{--live:#2BD46B;--live-rgb:43,212,107;color:var(--live);border-color:rgba(var(--live-rgb),.55)}
+.pill.live{--live:#2BD46B;--live-rgb:43,212,107;color:var(--live);border-color:var(--gold)}
 .pill.live i{background:var(--live);box-shadow:0 0 0 0 rgba(var(--live-rgb),.7);animation:live-dot 1.6s ease-in-out infinite}
 @keyframes live-dot{0%{opacity:1;box-shadow:0 0 0 0 rgba(var(--live-rgb),.7)}50%{opacity:.35}70%{box-shadow:0 0 0 7px rgba(var(--live-rgb),0)}100%{opacity:1;box-shadow:0 0 0 0 rgba(var(--live-rgb),0)}}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .pill.live{--live:#15803D;--live-rgb:21,128,61}}
@@ -346,6 +346,44 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 @media (prefers-reduced-motion:reduce){.pill.live i{animation:none;box-shadow:0 0 8px rgba(var(--live-rgb),.8)}}
 .pill.build{color:var(--silver)}
 .pill.build i{background:var(--silver)}
+/* 04 in two parts (Nathan, 16 Dec 2026): 04.1 Real websites (the live rows) and 04.2 3D modelling (the pump set, and why a model is worth having) */
+.w-grp+.w-grp{margin-top:clamp(48px,6.5vw,88px)}
+.w-sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 0 20px}
+.w-sub .lbl{color:var(--gold)}
+.w-sub .h3{font-size:clamp(22px,2.6vw,32px)}
+.w-sub p{margin:0;color:var(--steel);flex:1 1 260px}
+.row2 h4.h3{margin:0;font-family:var(--f-disp);text-wrap:balance;color:var(--silver)}
+.w3d{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,3.6vw,52px);align-items:start;border-top:1px solid var(--edge);padding-top:28px}
+.w3d-fig{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;isolation:isolate;border:1px solid var(--edge);background:#111316;color:var(--silver);text-decoration:none}
+.w3d-fig img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.w3d-fig:hover img,.w3d-fig:focus-visible img{transform:scale(1.035)}
+.w3d-fig:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.w3d-fig .tag{position:absolute;left:12px;top:10px;padding:4px 8px;background:rgba(17,19,22,.78)}
+.w3d-fig .open{position:absolute;right:14px;bottom:12px;padding:7px 11px;border:1px solid rgba(var(--gold-rgb),.55);background:rgba(var(--shade),.82);color:var(--gold);font:500 11px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase}
+.w3d-head{display:grid;gap:10px;justify-items:start;margin:0 0 20px}
+.w3d-head .h3{margin:0;font-family:var(--f-disp);text-wrap:balance;color:var(--silver);font-size:clamp(20px,2.4vw,28px)}
+.w3d-head p{margin:0;color:var(--steel)}
+.w3d-rows{margin-top:0}
+.w3d-lede{margin:0 0 22px;color:var(--silver);font-size:clamp(16px,1.35vw,18px);line-height:1.5;max-width:46ch}
+.w3d-why{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.w3d-why li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 12px;align-items:baseline}
+.w3d-why i{font-style:normal;font:500 12px/1.5 var(--f-mono);letter-spacing:.08em;color:var(--gold)}
+.w3d-why b{display:block;color:var(--silver);font-weight:600}
+.w3d-why span{display:block;margin-top:3px;color:var(--steel);max-width:52ch}
+.w3d-go{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-top:28px}
+.w3d-go a.site{font-family:var(--f-mono);font-size:13px;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(var(--gold-rgb),.4)}
+.w3d-go a.site:hover{border-color:var(--gold)}
+/* the picture box and the write-up beside it are the same height on desktop (Nathan, 17 Dec 2026): the picture sets it, the button sits on its bottom edge */
+.w3d-txt{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.w3d-txt .h3{margin:0;font-family:var(--f-disp);text-wrap:balance;color:var(--silver);font-size:clamp(20px,2.4vw,28px)}
+.w3d-txt p{margin:0;color:var(--steel);max-width:62ch}
+.w3d-txt a.site{font-family:var(--f-mono);font-size:13px;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(var(--gold-rgb),.4)}
+.w3d-txt a.site:hover{border-color:var(--gold)}
+/* pump picture on the right at about half its first size (Nathan, 17 Dec 2026); it takes the height of the write-up and the still sits whole inside it */
+@media (min-width:821px){.w3d{grid-template-columns:minmax(0,1fr) clamp(250px,27%,330px);align-items:stretch}.w3d-fig{order:2;aspect-ratio:auto;min-height:210px}.w3d-fig img{position:absolute;inset:0;object-fit:contain}.w3d-fig .tag{display:none}}
+/* phones: the picture is only a way in, so it is a small tile (Nathan, 17 Dec 2026) */
+@media (max-width:820px){.w3d{grid-template-columns:1fr;gap:18px}.w3d-fig{width:150px;aspect-ratio:4/3}.w3d-fig img{object-fit:contain}.w3d-fig .tag,.w3d-fig .open{display:none}}
+@media (prefers-reduced-motion:reduce){.w3d-fig img{transition:none}.w3d-fig:hover img{transform:none}}
 .work .note{margin-top:22px;color:var(--steel);font-size:14px}
 .work .note b{color:var(--silver);font-weight:500}
 @media (max-width:820px){.row2{grid-template-columns:1fr}.row2 .pill{justify-self:start}}
@@ -764,3 +802,29 @@ a.tel{white-space:nowrap} /* the business mobile never splits across two lines (
 .bar .ride b{flex:none;padding-left:6px;font-family:var(--f-disp);font-style:italic;font-weight:600;font-stretch:112%;font-size:26px;letter-spacing:.03em;color:#D4D8DD;text-shadow:0 0 6px rgba(212,216,221,.8),0 0 18px rgba(212,216,221,.8),0 1px 10px rgba(14,15,17,.8)} /* 11 Dec: doubled, silver glow at 80% */
 .stage .bar .ride{padding-right:var(--gr)}
 html:not(.film) .stage .bar .ride{display:none} /* no film, nothing to push */
+
+/* guide prices for the standard models: each one links to its model */
+.prices{list-style:none;display:flex;flex-wrap:wrap;gap:8px 10px;margin:14px 0 0;padding:0}
+.prices a{display:inline-flex;gap:10px;align-items:baseline;padding:8px 12px;border:1px solid var(--edge);border-radius:4px;color:var(--silver);text-decoration:none;font-size:14px;line-height:1.3}
+.prices a b{font-family:var(--f-mono);font-weight:500;font-size:13px;color:var(--gold);white-space:nowrap}
+.prices a:hover,.prices a:focus-visible{border-color:var(--gold)}
+.prices-note{margin:12px 0 0;color:var(--steel);font-size:13.5px;line-height:1.55;max-width:68ch}
+
+/* Our story: who 34 is, then why / who / how */
+.story{border-top:1px solid var(--edge)}
+.st-top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,72px);align-items:start}
+.st-intro{display:grid;gap:18px}
+.st-intro p{margin:0;max-width:60ch;color:var(--steel);line-height:1.6}
+.st-intro .lede{color:var(--silver)}
+.st-fig{margin:0}
+.st-fig img{display:block;width:100%;height:auto;border:1px solid var(--edge)}
+.st-fig figcaption{margin-top:10px;font-size:13.5px;line-height:1.5;color:var(--steel)}
+.st-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,3.4vw,48px);margin-top:clamp(40px,6vw,80px);padding-top:clamp(28px,4vw,44px);border-top:1px solid var(--edge)}
+.st-col .h3{margin:0 0 12px;color:var(--gold)}
+.st-col p{margin:0 0 12px;color:var(--steel);line-height:1.6;max-width:56ch}
+.st-col p:last-child{margin-bottom:0}
+@media (max-width:820px){.st-top,.st-cols{grid-template-columns:1fr}.st-fig{order:-1}}
+.st-give{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:12px clamp(24px,3.4vw,48px);margin-top:clamp(28px,4vw,44px);padding-top:clamp(28px,4vw,44px);border-top:1px solid var(--edge)}
+.st-give .h3{margin:0}
+.st-give p{max-width:64ch}
+@media (max-width:820px){.st-give{grid-template-columns:1fr}}
