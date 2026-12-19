@@ -1,0 +1,183 @@
+{
+ "units": "mm",
+ "status": "Key envelope sizes follow published standards (see src on each value). Internal geometry not fixed by a standard is ILLUSTRATIVE. Generic pump, not any manufacturer's product.",
+ "coords": "Y up. Shaft axis = X axis (y=0,z=0). x=0 is the discharge-nozzle centreline / volute centre plane. Suction flange faces -X at x=-a. Drive end is +X. Feet plane y=-h1. Discharge flange face y=+h2, on centreline z=0.",
+ "pump": {
+  "designation": "65-40-200",
+  "src": "ISO 2858 (checked against published manufacturer reproductions of the table)",
+  "DNs": 65,
+  "DNd": 40,
+  "D2": 200,
+  "a": 100,
+  "f": 385,
+  "h1": 160,
+  "h2": 180,
+  "b": 50,
+  "m1": 100,
+  "m2": 70,
+  "n1": 265,
+  "n2": 212,
+  "n3": 110,
+  "w": 285,
+  "s1": 14,
+  "s2": 14,
+  "d": 24,
+  "l": 50,
+  "x": 100,
+  "_notes": "a: suction face to discharge CL. f: discharge CL to shaft end. h1: feet to shaft CL. h2: shaft CL to discharge face. Casing feet: pad width b (along X), bolt spacing m2 along X inside pad length m1, n2 across Z inside overall n1. Support foot (under bearing frame): bolt spacing n3 across Z, located w along X from casing-foot bolt centre... s1/s2 bolt hole dia. d,l shaft end dia and length. x = spacer (dismantling) gap."
+ },
+ "flangeS": {
+  "src": "EN 1092-2 PN16 DN65 (cast iron); 4-hole pattern as commonly supplied, thickness and raised face illustrative",
+  "DN": 65,
+  "D": 185,
+  "K": 145,
+  "n": 4,
+  "holeD": 18,
+  "t": 20,
+  "raisedD": 122,
+  "raisedH": 3,
+  "bore": 65
+ },
+ "flangeD": {
+  "src": "EN 1092-2 PN16 DN40 (cast iron); thickness and raised face illustrative",
+  "DN": 40,
+  "D": 150,
+  "K": 110,
+  "n": 4,
+  "holeD": 18,
+  "t": 18,
+  "raisedD": 88,
+  "raisedH": 3,
+  "bore": 40
+ },
+ "bearing": {
+  "src": "ISO 15, deep groove ball bearing 6306",
+  "code": "6306",
+  "d": 30,
+  "D": 72,
+  "B": 19,
+  "balls": 8,
+  "ballD": 11.906
+ },
+ "seal": {
+  "src": "EN 12756 single mechanical seal, d1 = 35, l1k = 42.5 (internals illustrative)",
+  "d1": 35,
+  "chamberD": 55,
+  "lenRot": 42.5
+ },
+ "key": {
+  "src": "DIN 6885 A",
+  "b": 8,
+  "h": 7,
+  "len": 40
+ },
+ "stack": {
+  "src": "ILLUSTRATIVE axial stations (x, mm) shared by wet end and bearing frame so the parts mate",
+  "impellerOutletB2": 14,
+  "impellerEyeD": 72,
+  "impellerHubD": 44,
+  "impellerFrontShroudX": -11,
+  "impellerBackShroudX": 11,
+  "impellerHubBackX": 30,
+  "impellerHubFrontX": -6,
+  "shaftThread": {
+   "d": 16,
+   "x0": -28,
+   "x1": -6
+  },
+  "impellerSeat": {
+   "d": 22,
+   "x0": -6,
+   "x1": 30
+  },
+  "sleeveSeat": {
+   "d": 28,
+   "x0": 30,
+   "x1": 132,
+   "sleeveOD": 35
+  },
+  "casingRearFaceX": 38,
+  "casingSpigotD": 260,
+  "casingStudPCD": 280,
+  "casingStudN": 8,
+  "casingStudM": 12,
+  "casingJointOD": 304,
+  "coverX0": 38,
+  "coverX1": 60,
+  "sealChamberX0": 60,
+  "sealChamberX1": 112,
+  "sealChamberOD": 80,
+  "glandX0": 112,
+  "glandX1": 126,
+  "adaptorX0": 60,
+  "adaptorX1": 150,
+  "adaptorFlangeOD": 304,
+  "adaptorNote": "lantern/adaptor is part of bearing frame module; it bolts to cover on the casing stud circle and has two side windows to reach the seal gland",
+  "deflectorX": 138,
+  "frameX0": 150,
+  "frameX1": 325,
+  "frameOD": 120,
+  "brgPumpX": 172,
+  "brgDriveX": 300,
+  "brgSeatD": 30,
+  "shaftMidD": 36,
+  "coverPEx": [
+   150,
+   160
+  ],
+  "coverDEx": [
+   315,
+   335
+  ],
+  "shaftEndX0": 335,
+  "shaftEndX1": 385,
+  "casingFootHoleX": [
+   -35,
+   35
+  ],
+  "casingFootNote": "casing foot bolt holes at x=-m2/2 and +m2/2, z=\u00b1n2/2, hole dia s1; pads sit on baseplate at y=-h1 (hole x positions ILLUSTRATIVE: m2 spacing is standard, its position along X could not be verified)",
+  "supportFootX": 285,
+  "supportFootNote": "foot under frame, bolt holes at x=w=supportFootX, z=\u00b1n3/2, sits on baseplate at y=-h1 (x position ILLUSTRATIVE: datum of w could not be verified)"
+ },
+ "coupling": {
+  "src": "ILLUSTRATIVE spacer coupling; spacer gap x = 100 per ISO 2858",
+  "hubOD": 70,
+  "hubLen": 45,
+  "flangeOD": 112,
+  "spacerLen": 100,
+  "pumpShaftEndX": 385,
+  "motorShaftEndX": 485
+ },
+ "motor": {
+  "src": "IEC 60072-1 frame 132S, foot mounted IM B3 (frame envelope AC/L/HD illustrative)",
+  "frame": "132S",
+  "H": 132,
+  "A": 216,
+  "B": 140,
+  "C": 89,
+  "K": 12,
+  "D": 38,
+  "E": 80,
+  "F": 10,
+  "GA": 41,
+  "AB": 251,
+  "AC": 262,
+  "L": 458,
+  "HD": 320,
+  "shaftEndX": 485,
+  "shoulderX": 565,
+  "footHole1X": 654,
+  "footHole2X": 794,
+  "riser": 28,
+  "riserNote": "motor shaft height 132 < pump 160 so motor sits on 28 mm riser pads; motor foot plane y=-132"
+ },
+ "baseplate": {
+  "src": "ILLUSTRATIVE fabricated steel baseplate",
+  "x0": -70,
+  "x1": 1000,
+  "width": 400,
+  "height": 100,
+  "topY": -160,
+  "foundationHoleD": 19
+ }
+}
