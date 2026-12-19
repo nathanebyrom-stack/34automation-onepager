@@ -147,6 +147,22 @@ p{margin:0}
 .stage .mid em{font-style:normal;color:var(--gold)}
 .stage .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(var(--line),.12)}
 .stage .bar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transform:scaleX(0)}
+/* the call line at the film's landing spot (Nathan via Jen, 5 Dec 2026): it arrives just after the statement's last line, holds with it and leaves with it.
+   The number's figures stand as tall as the gold 34 in the logo: the logo's 34 is 71.2/75.2 of the logo's height (--lh, which follows .logo img), and Archivo's figures are .72 of the type size.
+   Gold here is the number's own colour (a call to action), never a fill. Without the film (no JS, reduced motion, data saver) it sits in the page under the headline, always shown. */
+.stage .call{--lh:26px;position:relative;width:100%;max-width:var(--max);margin:-30px auto 0;padding:0 var(--gr) 40px var(--gl);color:var(--silver);font-size:clamp(16px,1.4vw,19px);line-height:1.35;text-shadow:0 2px 18px rgba(14,15,17,.85)}
+.stage .call>span{display:block}
+.stage .call .num{display:inline-block;margin:.12em 0 .1em;font-family:var(--f-disp);font-stretch:112%;font-weight:800;font-size:calc(var(--lh)*.9468/.72);line-height:1.1;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--gold);text-decoration:underline 2px transparent;text-underline-offset:6px;transition:color .2s,text-decoration-color .2s}
+.stage .call .num:hover,.stage .call .num:focus-visible{color:var(--gold-hi);text-decoration-color:currentColor}
+.stage .call .ct{text-decoration:underline 1px;text-underline-offset:4px}
+.stage .call .ct:hover,.stage .call .ct:focus-visible{color:var(--gold-hi)}
+.film .stage .call{position:absolute;left:0;right:0;top:calc(50% + 2.08*clamp(21px,4.6vw,64px) + clamp(22px,3.4vh,40px));margin:0 auto;padding:0 var(--gr) 0 var(--gl);text-align:center;opacity:0;pointer-events:none;will-change:opacity,transform;transform:translateY(22px)}
+.film .stage .call::before{content:"";position:absolute;z-index:-1;inset:-34px 0;pointer-events:none;background:radial-gradient(ellipse min(46%,420px) 50% at 50% 50%,rgba(var(--shade),.86) 0,rgba(var(--shade),.7) 55%,rgba(var(--shade),0) 100%)} /* a soft dark pool, like the statement's, so the call reads over the bright parts of the film */
+.film .stage .call:focus-within{opacity:1!important;transform:none!important;pointer-events:auto!important} /* a keyboard reader who tabs to it always sees it */
+/* without the film (no JS, data saver) on a short screen, under 600px tall (an iPhone SE, a phone on its side), the headline, buttons and call line don't fit one pinned screen:
+   the stage grows to fit them and scrolls with the page, as it does for reduced motion, so nothing runs under the header (Quinn, 5 Dec 2026) */
+@media (max-height:599px){html:not(.film) .hero{height:auto}html:not(.film) .stage{position:relative;height:auto;min-height:100vh;min-height:100svh}}
+@media (max-width:600px){.stage .call{--lh:clamp(19px,5.2vw,26px);margin-top:-26px;padding-bottom:24px}html:not(.film) .stage .call>span:first-child{display:inline}html:not(.film) .stage .call .num{margin:0}.film .stage .call::before{inset:-40px -40%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(var(--shade),.93) 0,rgba(var(--shade),.88) 55%,rgba(var(--shade),0) 100%)}} /* phones: the line runs nearly edge to edge, so the pool is wider and deeper */
 .tblock .fr{font-variant-numeric:tabular-nums;color:var(--gold)}
 .hero .copy{display:flex;flex-direction:column;align-items:flex-start;gap:22px;max-width:980px;min-width:0}
 .hero h1{font-size:clamp(34px,6.6vw,100px);font-weight:800;font-stretch:125%;text-transform:uppercase;line-height:.9;letter-spacing:-.015em}
