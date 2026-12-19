@@ -18,5 +18,15 @@
   "reportEmail": "jenny@34automation.co.uk",
   "reviewsSummary": false,
   "_reviews": "reviewsSummary: false (Edie HOLD, 11 Nov). true would show the review count and average above published reviews when there is at least one. Published reviews live in public/reviews.json.",
-  "signInApi": "https://faaraefaigsngvuuvsyv.supabase.co/functions/v1/brand-builder"
+  "signInApi": "https://faaraefaigsngvuuvsyv.supabase.co/functions/v1/brand-builder",
+  "_quote": "The 3D model quote form, /models/quote/. enabled: false takes away the page, its link on /models/, its sitemap entry and /api/quote. signedOff: the deliberate release switch. Leave it false until the final wording and settings have been agreed; the production build refuses to run while it's anything but true. headline: the page's heading; with [CONFIRM: ...] in front, previews show it without the note and production is held back. priceLine: shown by the button, empty = no line. privacyLine: shown by the button. galleryOptIn: the words beside the unticked gallery box, empty = no box. acknowledge: true sends the visitor a short automatic email in Nathan's name; leave it false until he has approved it. The production build also refuses to run while any wording here holds a [bracket], PLACEHOLDER, TBC, TBD, TBA or TODO, while headline or privacyLine is empty, or while /privacy/ has no section with id=\"quote\"; until then the page is noindex. File limits: public/js/quote-rules.js.",
+  "quote": {
+    "enabled": true,
+    "signedOff": false,
+    "headline": "[CONFIRM: Nathan] Ever been on a 10-minute call about the bore size of a valve?",
+    "priceLine": "",
+    "privacyLine": "We'll use your details and files to quote and, if you go ahead, to build your model. We won't publish them without your permission. If your drawing is confidential, email us before you send it.",
+    "galleryOptIn": "Optional, and we'll quote either way. You can show the finished 3D model of my product on your website and your social media pages. I'm allowed to agree to this for my company. You'll leave out our name, photos, drawing and measurements. I can withdraw this at any time by emailing nathan@34automation.co.uk.",
+    "acknowledge": false
+  }
 }
