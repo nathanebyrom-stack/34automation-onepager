@@ -92,6 +92,11 @@
       l.rel='stylesheet';l.href='/css/sheet.css'+v;s.src='/js/sheet.js'+v;l.onload=function(){document.head.appendChild(s);};document.head.appendChild(l);}
     if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();load();}},{rootMargin:'150% 0px'});io.observe(sheet);}else load();
   })();
+  // Free animation offer (Nathan, 12 Dec): a link with ?offer=free-animation ticks the offer chip on the enquiry form, so those replies are easy to spot (the email subject is tagged too, functions/api/enquiry.js)
+  (function(){
+    if(!/[?&]offer=free-animation(&|$)/.test(location.search))return;
+    var box=document.querySelector('#enq input[name="interest"][value="Free animation offer"]');if(box)box.checked=true;
+  })();
   // 05 In motion (Nathan, 15 Nov): the valve from the drawing sheet, built in 3D and taken apart as the reader scrolls (js/motion.js, css/motion.css, docs/valve-motion-plan.md).
   // As it stands in the page the section is a plain band: the words, a still of the exploded valve, the whole parts list, the button. Here it is pinned (.scrub) and the 3D
   // is fetched, but only where it will run: motion allowed, not Save-Data or 2G, WebGL 2 present, and a window tall enough (as for the why-us film; that one is looked at
