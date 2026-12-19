@@ -455,7 +455,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .cl-set a:hover,.who .mark:hover{border-color:rgba(212,216,221,.42)}
 .cl-set a:focus-visible,.who .mark:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .clients{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;min-width:0}
-.cl-lbl{align-self:center;max-width:100%;padding:5px 10px;font:500 11px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;text-align:center;color:#9AA0A8;background:rgba(14,15,17,.78)} /* Nathan, 19 Dec: "34 Automation" in flat Gold, then the label, centred over the strip. Night colours in every mode: the label always sits on the photo, not on the page ground */
+.cl-lbl{align-self:center;max-width:100%;padding:5px 10px;font:500 11px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;text-align:center;color:#9AA0A8;background:rgba(14,15,17,.9)} /* Nathan, 19 Dec: "34 Automation" in flat Gold, then the label, centred over the strip. Night colours in every mode: the label always sits on the photo, not on the page ground */
 .cl-lbl b{color:#C9A24C;font-weight:500}
 .cl-lbl i{font-style:normal;white-space:pre}
 .cl-view{overflow:hidden;padding:4px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)} /* ends fade over a fifth each (was 7%), so no hard-edged half tile on phones and tablets either */
@@ -465,7 +465,8 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 @keyframes cl-run{to{transform:translate3d(-25%,0,0)}}
 .clients:hover .cl-track{animation-play-state:paused}
 .clients:focus-within .cl-track{animation:none} /* keyboard: the strip snaps back to its start, so the focused tile is whole and in view (WCAG 2.4.7) */
-.clients:focus-within .cl-view{-webkit-mask-image:none;mask-image:none}
+.clients:focus-within .cl-view{-webkit-mask-image:linear-gradient(90deg,#000 418px,transparent 436px);mask-image:linear-gradient(90deg,#000 418px,transparent 436px)} /* keyboard: the strip rests at its start; the two whole tiles stay clear and the third fades rather than being cut */
+@media (max-width:600px){.clients:focus-within .cl-view{-webkit-mask-image:linear-gradient(90deg,#000 342px,transparent 356px);mask-image:linear-gradient(90deg,#000 342px,transparent 356px)}}
 .cl-set a:focus-visible{outline-offset:-5px} /* drawn inside the tile, so the strip's edge never clips the ring */
 @media (max-width:600px){.cl-set a{width:164px;height:54px;padding:0 12px}.cl-set img{height:30px}.cl-set img.fp{height:44px}.cl-set li{padding-right:14px}}
 @media (prefers-reduced-motion:reduce){.cl-track{animation:none;width:auto}.cl-set{flex-wrap:wrap;gap:12px 14px}.cl-set li{padding-right:0}.cl-set[aria-hidden]{display:none}.cl-view{-webkit-mask-image:none;mask-image:none}}
@@ -474,7 +475,6 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
    so the strip, in the right-hand column, spans rows 1–4 and sits at the end of row 4, wherever the form box ends. Row gaps are 0 and the spacing is top margins, so row 4 ends exactly at the form box (a gap would put half of itself under it). -4px takes off the strip's own 4px foot padding, so the tiles' bottom edge is the one that lines up. */
 @media (min-width:1400px){.cta .clients{grid-column:2;grid-row:1;align-self:end;padding:0 max(var(--gr),calc((100vw - var(--max))/2)) clamp(48px,7vw,96px) clamp(24px,3vw,48px)}} /* fallback without subgrid: the foot of the photo side */
 @media (min-width:1400px) and (prefers-reduced-motion:no-preference){.cta .cl-view{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}} /* Nathan, 19 Dec: no cut-off tile with a hard edge beside the photo; a tile entering or leaving fades out over the strip's ends */
-@media (min-width:1400px){.cta .clients:focus-within .cl-view{-webkit-mask-image:linear-gradient(90deg,#000 436px,transparent calc(436px + 72px));mask-image:linear-gradient(90deg,#000 436px,transparent calc(436px + 72px))}} /* keyboard focus: the strip rests at its start with two whole tiles (2 × 200 + 18 + 18); the third fades instead of being cut */
 @supports (grid-template-rows:subgrid){@media (min-width:1400px){
   .cta .split{grid-template-rows:repeat(8,auto);align-content:center}
   .cta .txt{display:grid;grid-row:1/-1;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:0}
