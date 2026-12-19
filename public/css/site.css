@@ -251,7 +251,12 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .card .fr img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
 .card:hover .fr img{transform:scale(1.045)}
 .card .fr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease)}
-.card:hover .fr::after{transform:scaleX(1)}
+/* hover: the whole image is framed in gold with a 70% glow, inside and out (Nathan, 19 Dec 2026; was a gold line sweeping along the bottom).
+   gold-fill so Day mode glows in the brand gold, not its darker text gold; Starlight's per-card colours come through the same variable */
+.card .fr{transition:box-shadow .5s var(--ease)}
+.card .fr::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border:2px solid var(--gold-fill);box-shadow:inset 0 0 26px color-mix(in srgb,var(--gold-fill) 70%,transparent);opacity:0;transition:opacity .5s var(--ease)}
+.card:hover .fr::before,.card:focus-visible .fr::before{opacity:1}
+.card:hover .fr,.card:focus-visible .fr{box-shadow:0 0 32px 2px color-mix(in srgb,var(--gold-fill) 70%,transparent)}
 .card .n{position:absolute;top:12px;left:12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--silver);background:rgba(var(--shade),.8);padding:4px 8px;border:1px solid rgba(var(--line),.2)}
 .card p{color:var(--steel);font-size:14.5px}
 /* S·02 (11 Nov): Nova's example landing pages, one image per theme, swapped by the logo tokens (follows the switch and the OS setting). Never filtered: the Day colour is the point */
