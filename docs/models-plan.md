@@ -19,3 +19,15 @@
 **Checking:** `node scripts/build.mjs`, start the `34automation-onepager` preview (restart after every build; it holds files in memory), then `node scripts/qa/models-probe.mjs http://localhost:8790/models/ 1512 900 d` for screenshots of all four with and without dimensions, a drag, and Day. The in-app Browser pane does not animate; headless Chrome does.
 
 **To the valve's current drawing (15 Dec 2026).** All four models follow 34A-0100 rev A: flange Ø165 × 18, 4× Ø18 on PCD 125, face to face 230, stem Ø18 × 137, lever 163 from the stem's axis. The full list of what moved is at the foot of `docs/valve-motion-plan.md`. The flange model is now cut across the neck, where the taper starts. The flange bolts are left out: they belong to the pipe joint, not the valve. A figure measured at a port (Ø165, Ø50 H7) is drawn on whichever of two opposite ports faces the reader, and no figure lands on the card's own label.
+
+## 16 Dec 2026: 04 becomes "Explore our work", and the pump set is added
+
+**Goal (Nathan, 16 Dec 2026):** change 04 to "explore our work, real websites and a 3D modelling section designed to inspire our clients", giving "the practical reasons behind modelling, saving time on calls for a spare part or a customer trying to explain something. It allows for interaction and confidence that they're talking about the same part", and "have the new pump model added".
+
+- `public/index.html`, 04: heading "Explore our work", then 04.1 Real websites (Fluid Process UK and AOE Engineering, unchanged copy) and 04.2 3D modelling (a still of the pump set that opens it, four practical reasons, links to the pump and to `/models/`). Moss & Memory was taken out because it is a concept, not a real website (Claude's call, not confirmed by Nathan). Styles: `.w-grp`, `.w-sub`, `.w3d*` in `css/site.css`.
+- `public/models/index.html`: the pump set featured above the four existing models (`.m-feat`), the same four reasons (`.m-why`). Styles in `css/models.css`.
+- `public/models/pump-set/`: the "Process pump set: interactive teardown" viewer (generic ISO 2858 65-40-200 set, 121 parts), copied from its artifact. It keeps its own Three.js (r170, full build, `vendor/`) and its own light studio look; it does not follow Night, Day or Starlight. Changes made for the site: the import map is gone (imports are relative paths, so the page needs no new CSP hash), the reference photo and its intro card are not shipped (a third party's photo of another maker's unit), the Photo view button is removed, and `site-bar.css` adds the 34 bar and moves the accents to graphite and gold.
+- `public/img/21-pump-set.webp`, `21-pump-set-exploded.webp`: stills rendered from the viewer on #111316.
+- Copy went through humanize (no voice profile was available) and slop-gate (5/5).
+
+**Checked** in headless Chrome against the built site with the real CSP: home 04 in Night, Day and Starlight at 1440 and 390 wide; `/models/` at both widths; the pump page loading, exploding and numbering with no console errors. Unchecked: Safari, a real phone.
