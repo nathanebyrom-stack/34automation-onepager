@@ -1,0 +1,13 @@
+/* round-three additions (Link). Loaded after app.css. */
+body.noui #toolbar,body.noui #explodebar,body.noui #stripcard,body.noui #note,body.noui #panel,body.noui #hint,body.noui #loading,body.noui #intro,body.noui #sources{display:none!important}
+body.noui #app{display:block}
+body.noui #stage{position:fixed;inset:0}
+#hint{display:none}
+@media (max-width:760px){
+  #hint:not([hidden]){display:flex;align-items:center;gap:8px;position:absolute;left:50%;transform:translateX(-50%);bottom:150px;z-index:6;background:rgba(22,32,46,.88);color:#fff;font-size:13px;padding:8px 8px 8px 14px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px rgba(20,30,45,.2)}
+  #hint button{border:0;background:transparent;color:#fff;font-size:18px;line-height:1;min-width:32px;min-height:32px;cursor:pointer}
+  #app.stripping #hint{display:none}
+  .introCard img{max-height:34vh}
+  .introCard{max-height:calc(100dvh - 24px)}
+  #intro{padding:12px}
+}

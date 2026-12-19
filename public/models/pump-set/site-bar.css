@@ -1,0 +1,27 @@
+/* 34 site only (not part of the viewer): the bar that ties the pump teardown back to 34automation.co.uk, and the viewer's accents moved from blue to 34's graphite and gold.
+   Loaded after app.css and app-extra.css. Fonts are the site's own (/fonts). */
+@font-face{font-family:"Archivo";font-style:normal;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/fonts/archivo-var.woff2) format("woff2-variations"),url(/fonts/archivo-var.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/plex-mono-500.woff2) format("woff2")}
+:root{--bar34:52px;--acc:#1A1C20;--acc2:#9A7420}
+body{display:flex;flex-direction:column}
+#bar34{flex:none;height:var(--bar34);display:flex;align-items:center;gap:18px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));background:#0E0F11;border-bottom:1px solid #2A2D33;color:#D4D8DD;position:relative;z-index:40}
+#bar34 .b-logo{display:flex;align-items:center;flex:none}
+#bar34 .b-logo img{display:block;height:24px;width:auto}
+#bar34 .b-back{margin-right:auto;padding:8px 2px;font:500 12px/1 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:#C9A24C;text-decoration:none;white-space:nowrap}
+#bar34 .b-back:hover{color:#E3C377}
+#bar34 .b-go{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;background:#C9A24C;color:#0E0F11;font-family:"Archivo","Arial Narrow",Arial,sans-serif;font-stretch:112%;font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+#bar34 .b-go:hover{background:#E3C377}
+#bar34 a:focus-visible{outline:2px solid #C9A24C;outline-offset:3px}
+#bar34 .s{display:none}
+#app{flex:1 1 auto;height:auto;min-height:0}
+.row.sel{background:#F6EFDC}
+#search:focus{box-shadow:0 0 0 3px rgba(154,116,32,.18)}
+@media (max-width:760px){
+  :root{--bar34:46px}
+  #bar34{gap:12px}
+  #bar34 .b-logo img{height:20px}
+  #bar34 .l{display:none}
+  #bar34 .s{display:inline}
+  #bar34 .b-go{min-height:34px;padding:0 12px;font-size:11.5px}
+  #stage{inset:var(--bar34) 0 0 0}
+}
