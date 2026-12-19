@@ -488,6 +488,9 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .who .mark img{width:auto;height:42px}
 .cl-set img.fp{height:52px;filter:brightness(0) invert(.86)}
 .who .mark img.fp{height:52px}
+/* 04.2: 34's own mark under Live concepts (Nathan, 19 Dec 2026). Not a link, so no hover edge. */
+.who .mark.m34 img{height:24px}
+.who .mark.m34:hover{border-color:rgba(212,216,221,.16)}
 .who .mark.lt{background:rgb(248,249,250);border-color:rgba(22,24,28,.16)}
 .who .mark.lt:hover{border-color:rgba(22,24,28,.42)}
 .cl-set a:hover,.who .mark:hover{border-color:rgba(212,216,221,.42)}
@@ -533,7 +536,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .who a.site{align-self:flex-start;white-space:nowrap}
 .starlight .who .pill{align-self:flex-start} /* Starlight keeps its pills short, as starlight.css does for the other rows */
 .row2 .who a.site{margin-top:-2px}
-@media (max-width:820px){.who{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}.who .pill{grid-column:1/-1;justify-self:start}.who .mark{width:150px;height:52px;padding:0 12px}.who .mark img{height:32px}.who .mark img.fp{height:44px}.row2 .who a.site{margin-top:0;justify-self:start;align-self:center}.starlight .who{column-gap:10px}}
+@media (max-width:820px){.who{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px}.who .pill{grid-column:1/-1;justify-self:start}.who .mark{width:150px;height:52px;padding:0 12px}.who .mark img{height:32px}.who .mark img.fp{height:44px}.who .mark.m34 img{height:19px}.row2 .who a.site{margin-top:0;justify-self:start;align-self:center}.starlight .who{column-gap:10px}}
 
 /* enquiry form: drawing-sheet fields, flat edges, gold for focus and send */
 .enq{max-width:560px;display:flex;flex-direction:column;gap:16px}
