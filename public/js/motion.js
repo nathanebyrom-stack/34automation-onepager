@@ -421,7 +421,7 @@ function pose(p){
   model.rotation.y=yawU;
   // page furniture
   pin.classList.toggle('go',p>.05);pin.classList.toggle('ex',p>.62);pin.classList.toggle('end',p>.86);
-  bar.style.transform='scaleX('+p.toFixed(4)+')';
+  bar.style.transform='scaleX('+p.toFixed(4)+')';bar.parentNode.style.setProperty('--p',p.toFixed(4)); // pushes the silver 34automation along
   const stage=p<.16?0:p<.6?1:2;ops.forEach((s,i)=>s.classList.toggle('on',i===stage));
   return ex;
 }
