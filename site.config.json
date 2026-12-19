@@ -4,6 +4,8 @@
   "publicEmail": "nathan@34automation.co.uk",
   "publicPhone": "07944 329668",
   "publicPhoneIntl": "+44 7944 329668",
+  "whatsappText": "Hi 34, I'd like to talk about my website.",
+  "_whatsapp": "WhatsApp button (9 Dec 2026): a plain wa.me link built from publicPhoneIntl, with whatsappText as the message the visitor sees ready to send. No WhatsApp script, no cookies.",
   "_phone": "Business mobile (Nathan, 4 Dec 2026). publicPhone shows on the page; publicPhoneIntl goes in the structured data, and the tel: link is made from it. Always shown alongside publicEmail, never instead of it.",
   "clientsUrl": "https://clients.34automation.co.uk/client/",
   "linkedinUrl": "https://www.linkedin.com/company/34-automation/",

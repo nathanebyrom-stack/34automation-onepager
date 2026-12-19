@@ -41,6 +41,8 @@ const vals = {
   PUBLIC_PHONE: c.publicPhone,
   PUBLIC_PHONE_INTL: c.publicPhoneIntl,
   PUBLIC_PHONE_TEL: String(c.publicPhoneIntl || "").replace(/\s+/g, ""), // tel:+447944329668
+  // https://wa.me/447944329668?text=… : wa.me wants the international number as digits only
+  WHATSAPP_URL: `https://wa.me/${String(c.publicPhoneIntl || "").replace(/\D/g, "")}` + (c.whatsappText ? `?text=${encodeURIComponent(c.whatsappText)}` : ""),
   CLIENTS_URL: c.clientsUrl,
   LINKEDIN_URL: c.linkedinUrl || "",
   INSTAGRAM_URL: c.instagramUrl || "",
