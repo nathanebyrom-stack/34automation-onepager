@@ -444,7 +444,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 /* client logos (Nathan, 19 Dec 2026): a slow strip of client marks under the contact photo, and each live row in 04 carries the client's mark and web address.
    The marks are the clients' own files, never redrawn. AOE's supplied mark is light-on-dark, so every mark in the strip sits on the same dark plate in all three modes.
    Fluid Process UK (Nathan's supplied file, background cut out and trimmed): its navy lettering can't be read on the dark plate, so in the strip it is shown in one light tone (a CSS filter on the same file, so the pair reads alike),
-   and in 04 it sits in full colour on a light plate. Wide screens: the strip sits at the foot of the photo side; stacked: straight under the photo. */
+   and in 04 it sits in full colour on a light plate. Wide screens: the strip sits on the photo side, its foot level with the foot of the form box; stacked: straight under the photo. */
 .cl-set a,.who .mark{display:flex;align-items:center;justify-content:center;width:200px;height:64px;padding:0 16px;background:#0E0F11;border:1px solid rgba(212,216,221,.16);text-decoration:none;color:#D4D8DD}
 .cl-set img{width:auto;height:36px}
 .who .mark img{width:auto;height:42px}
@@ -467,7 +467,21 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 .cl-set a:focus-visible{outline-offset:-5px} /* drawn inside the tile, so the strip's edge never clips the ring */
 @media (max-width:600px){.cl-set a{width:164px;height:54px;padding:0 12px}.cl-set img{height:30px}.cl-set img.fp{height:44px}.cl-set li{padding-right:14px}}
 @media (prefers-reduced-motion:reduce){.cl-track{animation:none;width:auto}.cl-set{flex-wrap:wrap;gap:12px 14px}.cl-set li{padding-right:0}.cl-set[aria-hidden]{display:none}.cl-view{-webkit-mask-image:none;mask-image:none}}
-@media (min-width:1400px){.cta .clients{grid-column:2;grid-row:1;align-self:end;padding:0 max(var(--gr),calc((100vw - var(--max))/2)) clamp(48px,7vw,96px) clamp(24px,3vw,48px)}}
+/* ≥1400 (photo beside the form): the strip's foot lines up with the foot of the form box, the bottom of "Where's your brand now?" (Nathan, 19 Dec 2026).
+   The band has one row per line of the words column (kick, heading, intro, form box, Send row, Turnstile, note, status line); the words column, its form wrapper and the form share those rows (subgrid),
+   so the strip, in the right-hand column, spans rows 1–4 and sits at the end of row 4, wherever the form box ends. Row gaps are 0 and the spacing is top margins, so row 4 ends exactly at the form box (a gap would put half of itself under it). -4px takes off the strip's own 4px foot padding, so the tiles' bottom edge is the one that lines up. */
+@media (min-width:1400px){
+  .cta .split{grid-template-rows:repeat(8,auto);align-content:center}
+  .cta .txt{display:grid;grid-row:1/-1;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:0}
+  .cta .txt>.kick{justify-self:start}
+  .cta .txt>.h2,.cta .txt>p,.cta .txt>#enqWrap{margin-top:22px}
+  .cta .txt>#enqWrap{display:grid;grid-row:4/-1;grid-template-rows:subgrid;row-gap:0}
+  .cta #enqWrap>.enq{display:grid;grid-row:1/5;grid-template-rows:subgrid;row-gap:0}
+  .cta .enq>.send,.cta .enq>.ts,.cta .enq>.note{margin-top:16px}
+  .cta .enq>.ts:not(:empty){margin-top:18px}
+  .cta #enqWrap>.enq-msg{grid-row:5}
+  .cta .clients{grid-column:2;grid-row:1/5;align-self:end;margin-bottom:-4px;padding:0 max(var(--gr),calc((100vw - var(--max))/2)) 0 clamp(24px,3vw,48px)}
+}
 @media (max-width:1399px){
   .cta .clients{margin:clamp(-76px,-5.5vw,-30px) auto 0;max-width:var(--max);padding:0 var(--gr) 0 var(--gl)}
   .cta .txt{margin-top:clamp(28px,4vw,48px)}
