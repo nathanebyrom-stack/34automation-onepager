@@ -470,7 +470,8 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 /* ≥1400 (photo beside the form): the strip's foot lines up with the foot of the form box, the bottom of "Where's your brand now?" (Nathan, 19 Dec 2026).
    The band has one row per line of the words column (kick, heading, intro, form box, Send row, Turnstile, note, status line); the words column, its form wrapper and the form share those rows (subgrid),
    so the strip, in the right-hand column, spans rows 1–4 and sits at the end of row 4, wherever the form box ends. Row gaps are 0 and the spacing is top margins, so row 4 ends exactly at the form box (a gap would put half of itself under it). -4px takes off the strip's own 4px foot padding, so the tiles' bottom edge is the one that lines up. */
-@media (min-width:1400px){
+@media (min-width:1400px){.cta .clients{grid-column:2;grid-row:1;align-self:end;padding:0 max(var(--gr),calc((100vw - var(--max))/2)) clamp(48px,7vw,96px) clamp(24px,3vw,48px)}} /* fallback without subgrid: the foot of the photo side */
+@supports (grid-template-rows:subgrid){@media (min-width:1400px){
   .cta .split{grid-template-rows:repeat(8,auto);align-content:center}
   .cta .txt{display:grid;grid-row:1/-1;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:0}
   .cta .txt>.kick{justify-self:start}
@@ -481,7 +482,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
   .cta .enq>.ts:not(:empty){margin-top:18px}
   .cta #enqWrap>.enq-msg{grid-row:5}
   .cta .clients{grid-column:2;grid-row:1/5;align-self:end;margin-bottom:-4px;padding:0 max(var(--gr),calc((100vw - var(--max))/2)) 0 clamp(24px,3vw,48px)}
-}
+}}
 @media (max-width:1399px){
   .cta .clients{margin:clamp(-76px,-5.5vw,-30px) auto 0;max-width:var(--max);padding:0 var(--gr) 0 var(--gl)}
   .cta .txt{margin-top:clamp(28px,4vw,48px)}
