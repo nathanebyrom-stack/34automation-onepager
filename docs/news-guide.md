@@ -39,3 +39,19 @@ If a header line is wrong (no summary, a bad date), the build stops and says whi
 so a broken post never goes live. Files starting with `_` (like the template) are never published.
 
 The sitemap picks up every post automatically, so Google finds new posts without anything else to do.
+
+## Archive
+
+News is **add-only**. A new post never replaces the last one: add the new file and leave every older post exactly where it is.
+Don't delete or rename anything in `content/news/`. Every post keeps its own address for good.
+
+- **The lead is the newest `date`.** On `/news/` the post with the newest date leads as the big card. Every older post moves
+  into the Archive list underneath on the next build by itself, newest first. There's no step to "archive" anything.
+- **The Archive appears once there are two posts.** Older posts' pages show "News / Archive" at the top; the Older/Newer
+  links at the bottom go through every post.
+- **`content/news/_published.txt`** lists every post that has gone live, one file name per line. Whoever opens the
+  pull request that puts a post live adds its line. The build stops if a listed post's file is missing or back to
+  `draft: true`, so an old post can't drop off the site by accident. Never delete a line as part of a new post.
+- **Withdrawing a post** (rare, and Nathan's decision): in one pull request, delete its file, remove its line from
+  `_published.txt`, and add `/news/<file-name>/ /news/ 301` to `public/_redirects` so old links and Google land on News.
+- **Checking a news pull request:** no files removed or renamed in `content/news/`.

@@ -1,6 +1,6 @@
 // Build: copy public/ to dist/ and fill the {{PLACEHOLDERS}} from site.config.json.
 // Production (Cloudflare branch "main", or STRICT=1) refuses to build while the company details are missing.
-import { readFileSync, writeFileSync, rmSync, cpSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, rmSync, cpSync, readdirSync, statSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, extname } from "node:path";
 import { mkdirSync } from "node:fs";
@@ -98,6 +98,22 @@ function reviewsHtml() {
 }
 
 const posts = loadPosts(); // content/news/*.md (scripts/news.mjs); a broken post stops the build
+// News is add-only (5 Dec 2026): content/news/_published.txt lists every post that has gone live, one file name per line.
+// If a listed post has lost its file, or been put back to draft, the build stops, so an old post can't drop off the site
+// (and out of Google) by accident. Withdrawing a post on purpose: docs/news-guide.md, "Archive".
+{
+  const PUB = "content/news/_published.txt";
+  const listed = existsSync(PUB) ? readFileSync(PUB, "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#")) : [];
+  const live = new Set(posts.map((p) => p.slug));
+  const gone = listed.filter((s) => !live.has(s));
+  if (gone.length) {
+    console.error("\n✖ content/news/_published.txt lists posts that are no longer published:\n" + gone.map((s) => `  ${s}: ${existsSync(`content/news/${s}.md`) ? "the file is there but marked draft: true" : `content/news/${s}.md is missing (deleted or renamed?)`}`).join("\n") +
+      "\n  News is add-only: restore the post. To withdraw a post on purpose, see docs/news-guide.md, \"Archive\".\n");
+    process.exit(1);
+  }
+  const unlisted = posts.filter((p) => !listed.includes(p.slug)).map((p) => p.slug);
+  if (unlisted.length) console.log(`⚠ Not yet in content/news/_published.txt (add once live): ${unlisted.join(", ")}`);
+}
 
 rmSync("dist", { recursive: true, force: true });
 cpSync("public", "dist", { recursive: true });
