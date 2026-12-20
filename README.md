@@ -6,12 +6,14 @@ The 34 Automation one-page site, ready for Cloudflare Pages.
 public/              the site (HTML, CSS, JS, fonts, images, frame sheets)
   index.html         home page
   clients/           client area: code or link → Brand Builder
+  models/quote/      3D product model quote form (switches and wording: site.config.json > quote; limits: js/quote-rules.js)
   privacy/           privacy notice
   404.html
   _headers           security headers, caching, noindex on *.pages.dev
   _redirects         tidy URLs (/contact, /privacy-policy, /client)
 functions/api/
   enquiry.js         POST /api/enquiry: spam check, email to 34, acknowledgement to visitor
+  quote.js           POST /api/quote: the 3D quote form. Same settings as enquiry.js; photos and drawing go out as email attachments, nothing is stored
   config.js          GET /api/config: hands the page the Turnstile site key
 site.config.json     company details and URLs, filled into the pages at build time
 content/news/        News posts, one Markdown file each → /news/ and /news/<file-name>/ (how: docs/news-guide.md)
@@ -41,6 +43,8 @@ Edit `site.config.json`:
 | `publicPhone` / `publicPhoneIntl` | Business mobile as shown (`07944 329668`) and in international form (`+44 7944 329668`). Shown in every footer, 08 Contact and the privacy notice, as a `tel:` link; the international form goes in the home page's structured data. The build stops if the two don't match. |
 
 The production build (branch `main`) **stops** while `legalName` or `address` is empty, so the site can't go live without them. Preview builds show a ⚠ warning in the footer instead.
+
+It also **stops** while the 3D quote form is on (`quote.enabled`) and any of these is true: `quote.signedOff` isn't `true` (the deliberate release switch: leave it `false` until the final wording and settings are agreed); `quote.headline` or `quote.privacyLine` is empty; any `quote` wording still holds a `[bracket]`, PLACEHOLDER, TBC, TBD, TBA, TODO, XXX, "to be confirmed" or "draft wording"; the privacy notice has no section with `id="quote"`, or any of it still reads as unfinished. Preview builds only warn, and mark the page noindex. `quote.acknowledge` (off) switches on the form's automatic email to the visitor. To ship without the form, set `quote.enabled` to `false`: the page, its link on `/models/`, its sitemap entry and `/api/quote` all go.
 
 ## 2. Cloudflare account and nameservers
 
@@ -127,6 +131,8 @@ npm install
 cp .dev.vars.example .dev.vars   # test settings, no real email sent unless you add a key
 npm run dev                       # http://localhost:8788
 ```
+
+Quote form checks (real functions and headers, stand-ins for Turnstile and Resend, no email sent): `node scripts/build.mjs`, then `node scripts/qa/quote-api.mjs`, `node scripts/qa/quote-gate.mjs` (the production gate) and `CHROME_PATH=… node scripts/qa/quote-page.mjs <outdir>` (the last needs `playwright-core` and `axe-core`).
 
 ## Rollback
 
