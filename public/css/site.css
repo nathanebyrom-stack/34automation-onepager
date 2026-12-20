@@ -137,6 +137,9 @@ p{margin:0}
 .stage .poster,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
 .stage canvas{opacity:0;transition:opacity .6s var(--ease)}
 .stage.live canvas{opacity:1}
+/* gold flow lines (js/flow.js): above the film, below the shade and the words; pointer-events off so nothing under it is blocked */
+.stage canvas.flow{opacity:0;pointer-events:none;transition:opacity 1.4s var(--ease)}
+.stage canvas.flow.on{opacity:1}
 .stage .shade{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(180deg,rgba(var(--shade),.55) 0,rgba(var(--shade),0) 28%,rgba(var(--shade),0) 45%,rgba(var(--shade),.92) 100%),
   linear-gradient(90deg,rgba(var(--shade),.72) 0,rgba(var(--shade),.25) 55%,rgba(var(--shade),0) 100%)}
@@ -603,6 +606,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
   .hero,.film .hero{height:auto}
   .stage{position:relative;height:auto;min-height:min(92vh,900px)}
   .stage canvas,.stage .bar,.stage .mid{display:none}
+  .stage canvas.flow{display:block;transition:none} /* reduced motion keeps the lines as one still frame */
   .head .rule{transform:none;transition:none}
   *{transition-duration:.01ms!important}
   .dash .s4l.at .cur{animation:none}
