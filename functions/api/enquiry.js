@@ -95,25 +95,25 @@ export async function onRequestPost({ request, env: rawEnv }) {
   if (!sent.ok) return json({ ok: false, code: "send_failed", status: sent.status }, 502);
 
   if (env.SEND_ACK !== "0") {
+    // a plain acknowledgement: the first name when it reads as one (letters, with an apostrophe or hyphen, 40 at most), and no copy of what they wrote
+    const named = /^\p{L}[\p{L}\p{M}'’-]{0,39}$/u.test(first), hello = named ? `Hi ${first}` : "Hi";
     const ackText =
-      `Hi ${first},\n\n` +
+      `${hello},\n\n` +
       `Thanks for getting in touch.. your message has landed with me and I'll come back to you the same working day.\n\n` +
       `If you've got a drawing, your current site or anything else that would help, just reply to this email and add it.\n\n` +
-      `Thanks, Nathan\n34 Automation\n\n---\nWhat you sent us:\n${f.message}`;
+      `Thanks, Nathan\n34 Automation`;
     await send(env, {
       from: env.ENQUIRY_FROM,
       to: [f.email],
       reply_to: env.ENQUIRY_TO.split(",")[0].trim(),
-      subject: `Got your message, ${first}`,
+      subject: named ? `Got your message, ${first}` : "Got your message",
       text: ackText,
       html:
         `<div style="font:15px/1.6 Arial,sans-serif;color:#1a1c20;max-width:560px">` +
-        `<p>Hi ${esc(first)},</p>` +
+        `<p>${esc(hello)},</p>` +
         `<p>Thanks for getting in touch.. your message has landed with me and I'll come back to you the same working day.</p>` +
         `<p>If you've got a drawing, your current site or anything else that would help, just reply to this email and add it.</p>` +
-        `<p>Thanks, Nathan<br>34 Automation</p>` +
-        `<hr style="border:0;border-top:1px solid #d4d8dd;margin:24px 0"><p style="color:#8c929a;margin:0 0 6px">What you sent us:</p>` +
-        `<p style="color:#8c929a;white-space:pre-wrap;margin:0">${esc(f.message)}</p></div>`,
+        `<p>Thanks, Nathan<br>34 Automation</p></div>`,
     }); // a failed acknowledgement doesn't fail the enquiry: 34 already has it
   }
   return json({ ok: true });
