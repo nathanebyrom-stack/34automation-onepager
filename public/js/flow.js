@@ -4,6 +4,7 @@
 // wide and fast by the time it leaves the frame.
 //   hero (#flow in the stage):      every strand shares one point of light, over the workpiece.
 //   reviews (#flowRev in section 06): every ribbon and line has its own point, scattered over the section, so nothing reads as one source.
+//                                    Each one fades out after 7 to 12 seconds and starts again from a new random spot.
 // Gold only: --gold #C9A24C, --gold-hi #F2D58A and a deep gold mixed from the two brand tones; in Day the darker day golds, drawn as ink.
 // Light on purpose: no libraries, about 40 filled paths a frame, fewer on phones, stopped when the canvas is off screen or the tab is hidden.
 // Reduced motion, data saver and 2g get one still frame.
@@ -39,7 +40,8 @@
       var seats=phone?o.seatsPhone:o.seats;
       for(i=0;i<ribbons;i++){
         vp=point(i,ribbons,true);
-        var base=path(seats[i][0],seats[i][1],.8),fib=phone?6:8,half=span(.26,.36),tw0=span(0,6.28),twk=span(.42,.62)*(i%2?1:-1);
+        var base=path(seats[i][0],seats[i][1],.8);vp.paths=[base];vp.ribbon=true;
+        var fib=phone?6:8,half=span(.26,.36),tw0=span(0,6.28),twk=span(.42,.62)*(i%2?1:-1);
         for(j=0;j<fib;j++){
           var e=j/(fib-1)*2-1; // -1..1 across the ribbon
           strands.push({p:base,vp:vp,off:e*half,tw0:tw0,twk:twk,w:.007+.008*Math.abs(e),col:Math.abs(e)>.9?2:1,a:.22+.5*Math.abs(e)});
@@ -53,7 +55,8 @@
         var ang=span(0,6.28),rad=span(o.scatter?.75:.35,1.5); // scattered sets sit further off their axis, so every strand clears the frame before it ends
         var ox=Math.cos(ang)*rad*1.25,oy=Math.sin(ang)*rad*.7;
         if(!o.scatter&&!phone&&ox<-.2&&oy>.1){ox=-ox;} // hero: keep the bottom-left, where the headline sits, quieter
-        var s={p:path(ox,oy,1.25),vp:vp,off:0,tw0:0,twk:0,w:span(.007,.013),col:i%3===0?2:1,a:span(.5,.8)};
+        var lp=path(ox,oy,1.25);vp.paths=[lp];
+        var s={p:lp,vp:vp,off:0,tw0:0,twk:0,w:span(.007,.013),col:i%3===0?2:1,a:span(.5,.8)};
         strands.push(s);
         comets.push({s:s,at:span(0,1),v:span(.07,.12),len:span(.9,1.6)});
       }
@@ -66,7 +69,25 @@
       var cols=phone?(ribbon?1:2):(ribbon?n:Math.ceil(n/2)),rows=Math.ceil(n/cols),cx=i%cols,cy=Math.floor(i/cols);
       v={fx:(cx+span(.2,.8))/cols,fy:(cy+span(.15,.85))/rows};
       if(ribbon&&!phone)v.fy=span(.2,.8);
+      // each has a life: fades in, flows, fades out, then starts again somewhere else. Staggered, so they never all go at once
+      v.life=span(7,12);v.born=7.3-span(0,1)*v.life;v.al=1;
       vps.push(v);return v;
+    }
+    // a strand's life is over: move its point to a fresh spot anywhere in the section and give it a new way out
+    function respawn(v,t){
+      var ang=span(0,6.28),rad=span(.75,1.4),q=path(Math.cos(ang)*rad*(v.ribbon?.9:1.25),Math.sin(ang)*rad*.7,v.ribbon?.8:1.25),k;
+      for(k in q)v.paths[0][k]=q[k];
+      v.fx=span(.06,.94);v.fy=span(.06,.94);v.life=span(7,12);v.born=t;place(v);
+      for(k in grads)if(k.indexOf(v.id+'|')===0)delete grads[k];
+    }
+    function place(v){v.x=W*v.fx;v.y=H*v.fy;v.r=Math.max(Math.hypot(v.x,v.y),Math.hypot(W-v.x,v.y),Math.hypot(v.x,H-v.y),Math.hypot(W-v.x,H-v.y));}
+    // how strong a scattered strand is at time t: 1.4s in, 2s out
+    function lives(t){
+      for(var i=0;i<vps.length;i++){
+        var v=vps[i],age=t-v.born;
+        if(age>=v.life){respawn(v,t);age=0;}
+        v.al=Math.max(0,Math.min(1,age/1.4,(v.life-age)/2));
+      }
     }
     function path(ox,oy,amp){
       var q={ox:ox,oy:oy,
@@ -99,7 +120,7 @@
       var vh=Math.min(H,innerHeight||H);
       F=(phone?vh*.36:Math.max(W,vh*1.3)*.42)*(o.zoom||1); // zoom under 1 keeps more of the wavy middle distance in frame
       if(!strands.length||was!==phone)build();
-      for(var i=0;i<vps.length;i++){var v=vps[i];v.x=W*v.fx;v.y=H*v.fy;v.r=Math.max(Math.hypot(v.x,v.y),Math.hypot(W-v.x,v.y),Math.hypot(v.x,H-v.y),Math.hypot(W-v.x,H-v.y));v.id=i;}
+      for(var i=0;i<vps.length;i++){vps[i].id=i;place(vps[i]);}
       grads={};
       if(still||!running)frame(last);
     }
@@ -142,21 +163,24 @@
       ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
       ctx.globalCompositeOperation=ink?'source-over':'lighter';
       var i,s;
+      if(o.scatter&&!still)lives(t);
       if(!o.scatter){ // the hero's source: a small warm point deep in the picture
         var v=vps[0],r0=Math.min(W,H)*.16,g=ctx.createRadialGradient(v.x,v.y,0,v.x,v.y,r0);
         g.addColorStop(0,'rgba(242,213,138,.5)');g.addColorStop(.18,'rgba(201,162,76,.2)');g.addColorStop(1,'rgba(201,162,76,0)');
         ctx.fillStyle=g;ctx.fillRect(v.x-r0,v.y-r0,r0*2,r0*2);
       }
-      for(i=0;i<bands.length;i++){ctx.fillStyle=grad(bands[i].vp,bands[i].col,bands[i].al);band(bands[i],t);ctx.fill();}
-      for(i=0;i<strands.length;i++){s=strands[i];ctx.fillStyle=grad(s.vp,s.col,s.a);shape(s,t,0,N,1);ctx.fill();}
+      for(i=0;i<bands.length;i++){if(o.scatter){if(!bands[i].vp.al)continue;ctx.globalAlpha=bands[i].vp.al;}ctx.fillStyle=grad(bands[i].vp,bands[i].col,bands[i].al);band(bands[i],t);ctx.fill();}
+      for(i=0;i<strands.length;i++){s=strands[i];if(o.scatter){if(!s.vp.al)continue;ctx.globalAlpha=s.vp.al;}ctx.fillStyle=grad(s.vp,s.col,s.a);shape(s,t,0,N,1);ctx.fill();}
       // lights running down the single lines, faster than the lines themselves
       for(i=0;i<comets.length;i++){
         var k=comets[i],f=(k.at+t*k.v)%1,zc=ZF*Math.pow(ZN/ZF,f),i1=0;
         while(i1<N&&zs[i1]<zc*k.len)i1++;
         var i0=i1;while(i0>0&&zs[i0]>zc/k.len)i0--;
         if(i1-i0<3)continue;
+        if(o.scatter){if(!k.s.vp.al)continue;ctx.globalAlpha=k.s.vp.al;}
         ctx.fillStyle=grad(k.s.vp,2,.95);shape(k.s,t,i0,i1,1.7,true);ctx.fill();
       }
+      ctx.globalAlpha=1;
     }
 
     var running=false,seen=!o.lazy,last=7.3,t0=0,prev=0,rafId=0; // starts mid-flow, so the first frame is already full
