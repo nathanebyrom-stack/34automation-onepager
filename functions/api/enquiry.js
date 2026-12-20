@@ -13,7 +13,7 @@
 //   TURNSTILE_VERIFY_URL  text     local testing only: a stand-in for Turnstile's siteverify (never set in Cloudflare)
 
 const MAX_BODY = 20_000;
-const INTERESTS = ["Website", "Marketing", "Automation", "Product animation", "Not sure yet"]; // keep in step with the chips in public/index.html (#enq)
+const INTERESTS = ["Website", "Marketing", "Automation", "Product animation", "Free animation offer", "Not sure yet"]; // keep in step with the chips in public/index.html (#enq)
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const str = (v, max) => (typeof v === "string" ? v.replace(/\u0000/g, "").trim().slice(0, max) : "");
@@ -79,7 +79,7 @@ export async function onRequestPost({ request, env: rawEnv }) {
     from: env.ENQUIRY_FROM,
     to: env.ENQUIRY_TO.split(",").map((s) => s.trim()).filter(Boolean),
     reply_to: f.email,
-    subject: `New enquiry: ${f.name}${f.company ? ", " + f.company : ""}`,
+    subject: `${f.interest.includes("Free animation offer") ? "[Free animation offer] " : ""}New enquiry: ${f.name}${f.company ? ", " + f.company : ""}`,
     text: rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\nWhere their brand is now:\n${f.message}\n\nReply to this email to answer ${first} directly.`,
     html:
       `<div style="font:15px/1.55 Arial,sans-serif;color:#1a1c20">` +
