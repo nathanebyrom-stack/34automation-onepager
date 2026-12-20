@@ -137,6 +137,9 @@ p{margin:0}
 .stage .poster,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
 .stage canvas{opacity:0;transition:opacity .6s var(--ease)}
 .stage.live canvas{opacity:1}
+/* gold flow lines (js/flow.js): above the film, below the shade and the words; pointer-events off so nothing under it is blocked */
+.stage canvas.flow{opacity:0;pointer-events:none;transition:opacity 1.4s var(--ease)}
+.stage canvas.flow.on{opacity:1}
 .stage .shade{position:absolute;inset:0;pointer-events:none;background:
   linear-gradient(180deg,rgba(var(--shade),.55) 0,rgba(var(--shade),0) 28%,rgba(var(--shade),0) 45%,rgba(var(--shade),.92) 100%),
   linear-gradient(90deg,rgba(var(--shade),.72) 0,rgba(var(--shade),.25) 55%,rgba(var(--shade),0) 100%)}
@@ -390,6 +393,10 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
 
 /* reviews (06): published reviews from public/reviews.json, rendered at build time, beside the form */
 .reviews{border-top:1px solid var(--edge)}
+/* gold flow lines behind the section (js/flow.js): under everything in the band, never in the way of a click */
+.band .flowbg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.4s var(--ease)}
+.band .flowbg.on{opacity:1}
+.reviews{overflow:hidden}
 .h2 em{font-style:normal;color:var(--gold)}
 .reviews .lay,.report .lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
 .reviews .intro{display:flex;flex-direction:column;gap:12px;color:var(--steel);max-width:56ch;margin-bottom:22px}
@@ -603,6 +610,7 @@ dialog.vid[open]::backdrop{animation:vid-fade .32s ease-out}
   .hero,.film .hero{height:auto}
   .stage{position:relative;height:auto;min-height:min(92vh,900px)}
   .stage canvas,.stage .bar,.stage .mid{display:none}
+  .stage canvas.flow{display:block;transition:none} /* reduced motion keeps the lines as one still frame */
   .head .rule{transform:none;transition:none}
   *{transition-duration:.01ms!important}
   .dash .s4l.at .cur{animation:none}
