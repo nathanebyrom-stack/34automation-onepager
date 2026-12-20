@@ -2,7 +2,7 @@
 // Each place that has them is one 2D canvas behind the words. Every strand is a curve in a tunnel: x and y wander with depth, the picture
 // is x/z and y/z from a vanishing point, and the whole pattern slides towards the viewer, so what is small and slow in the distance is
 // wide and fast by the time it leaves the frame.
-//   hero (#flow in the stage):      every strand shares one point of light, over the workpiece.
+//   hero (#flow in the stage):      every strand shares one point of light, over the workpiece. Phones only (up to 820px wide); off on desktop.
 //   reviews (#flowRev in section 06): every ribbon and line has its own point, scattered over the section, so nothing reads as one source.
 //                                    Each one fades out after 7 to 12 seconds and starts again from a new random spot.
 // Gold only: --gold #C9A24C, --gold-hi #F2D58A and a deep gold mixed from the two brand tones; in Day the darker day golds, drawn as ink.
@@ -110,6 +110,9 @@
     }
 
     function size(){
+      // phone only (the hero, 20 Dec): on wider screens the canvas is cleared and nothing runs
+      off=!!o.phoneOnly&&host.clientWidth>820;
+      if(off){W=0;cv.width=cv.height=1;set();return;}
       W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;
       var was=phone;phone=W<=820;
       dpr=Math.min(devicePixelRatio||1,phone?1.25:1.5);
@@ -122,7 +125,7 @@
       if(!strands.length||was!==phone)build();
       for(var i=0;i<vps.length;i++){vps[i].id=i;place(vps[i]);}
       grads={};
-      if(still||!running)frame(last);
+      set();if(still||!running)frame(last);
     }
     // brightness by distance from a strand's own point: nothing at the point itself, full a little way out, a touch softer as it leaves
     function grad(v,n,a){
@@ -183,7 +186,7 @@
       ctx.globalAlpha=1;
     }
 
-    var running=false,seen=!o.lazy,last=7.3,t0=0,prev=0,rafId=0; // starts mid-flow, so the first frame is already full
+    var running=false,off=false,seen=!o.lazy,last=7.3,t0=0,prev=0,rafId=0; // starts mid-flow, so the first frame is already full
     function loop(now){
       rafId=0;if(!running)return;
       if(phone&&now-prev<30){rafId=requestAnimationFrame(loop);return;} // phones: about 30 frames a second is plenty
@@ -191,7 +194,7 @@
       rafId=requestAnimationFrame(loop);
     }
     function set(){
-      var want=!still&&seen&&!document.hidden;
+      var want=!still&&!off&&seen&&!document.hidden;
       if(want===running)return;running=want;
       if(running){t0=performance.now()-last*1000;if(!rafId)rafId=requestAnimationFrame(loop);}
     }
@@ -206,7 +209,7 @@
     set();
   }
 
-  flow(document.getElementById('stage'),document.getElementById('flow'),{seed:34,scatter:false,gain:1,at:[.63,.4,.56,.34],
+  flow(document.getElementById('stage'),document.getElementById('flow'),{seed:34,scatter:false,gain:1,phoneOnly:true,at:[.63,.4,.56,.34],
     ribbons:[3,2],lines:[9,5],seats:[[-.55,-.62],[1.05,-.2],[.75,.72]],seatsPhone:[[.5,-.55],[-.6,-.32]]});
   flow(document.getElementById('reviews'),document.getElementById('flowRev'),{seed:3406,scatter:true,gain:.55,zoom:.5,curl:.42,lazy:true,
     ribbons:[3,2],lines:[8,6],seats:[[-.75,.5],[.65,-.6],[.8,.6]],seatsPhone:[[.6,-.5],[-.6,.55]]});
