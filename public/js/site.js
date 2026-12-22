@@ -204,7 +204,7 @@
     function onScroll(){
       var span=hero.offsetHeight-stage.clientHeight,y=Math.min(Math.max(-hero.getBoundingClientRect().top,0),span),p=span>0?y/span:0;
       target=p*(N-1);
-      if(bar){bar.style.transform='scaleX('+p+')';bar.parentNode.style.setProperty('--p',p.toFixed(4));} // --p pushes the silver 34automation along
+      if(bar){bar.style.transform='scaleX('+p+')';bar.parentNode.style.setProperty('--p',p.toFixed(4));bar.parentNode.parentNode.style.setProperty('--p',p.toFixed(4));} // --p pushes the silver 34automation along
       if(copy){var k=Math.min(Math.max((p-.28)/.10,0),1);copy.style.opacity=1-k;copy.style.transform='translateY('+(k*24)+'px)';}
       if(mid){ // the statement: lines arrive at 38%, 44% and 50% of the scroll, after the headline has cleared, then hold (every beat is a share of the scroll, so they all scale with it: the film's scroll was doubled, then sped up 30%, on 11 Nov, then cut 40% on 13 Nov), and leave together at 88%
         var out=1-Math.min(Math.max((p-.88)/.06,0),1),vis=Math.min(Math.max((p-.36)/.07,0),1)*out;
