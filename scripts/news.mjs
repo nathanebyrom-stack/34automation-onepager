@@ -50,7 +50,7 @@ export function loadPosts() {
     if (seen.has(slug)) why.push("two posts share this file name");
     seen.add(slug);
     if (why.length) { bad.push(`  ${f}: ${why.join("; ")}`); continue; }
-    posts.push({ slug, title: meta.title, date: meta.date, summary: meta.summary, author: meta.author, image: meta.image || "", imageAlt: meta.imagealt || "", html: md(body) });
+    posts.push({ slug, title: meta.title, date: meta.date, summary: meta.summary, author: meta.author, image: meta.image || "", imageAlt: meta.imagealt || "", cta: meta.cta !== "false", html: md(body) });
   }
   if (bad.length) { console.error("\n✖ content/news has posts that can't be published:\n" + bad.join("\n") + "\n"); process.exit(1); }
   return posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug < b.slug ? -1 : 1));
@@ -140,7 +140,7 @@ ${p.html}
       </div>
     </article>
     <div class="post-end">
-      <p>Want this working for your firm? <a href="/#contact">Start a conversation</a>.</p>
+      ${p.cta ? `<p>Want this working for your firm? <a href="/#contact">Start a conversation</a>.</p>` : ""}
       <nav class="pn" aria-label="More news">${older ? `<a href="/news/${older.slug}/"><span class="lbl">Older</span>${esc(older.title)}</a>` : "<span></span>"}${newer ? `<a class="nx" href="/news/${newer.slug}/"><span class="lbl">Newer</span>${esc(newer.title)}</a>` : ""}</nav>
     </div>`;
   const ld = { "@context": "https://schema.org", "@type": "BlogPosting", headline: p.title, description: p.summary, datePublished: p.date, url, mainEntityOfPage: url, author: { "@type": "Person", name: p.author }, publisher: { "@type": "Organization", name: "34 Automation", logo: { "@type": "ImageObject", url: `${site}/icon-512.png` } }, image: p.image ? `${site}/news/img/${p.image}` : `${site}/og.jpg` };
