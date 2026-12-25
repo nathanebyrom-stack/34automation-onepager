@@ -16,13 +16,13 @@ What matters most to us is a mind that thinks outside the box. One creative piec
 
 ## Formalwear optional
 
-So we welcome everyone: introverts, extroverts and pyjama professionals. Work when you like and wear what you like. Formalwear is admirable. A jumper that's survived three video calls and a coffee spill shows real commitment.
+So everyone who works with us is welcome: introverts, extroverts and pyjama professionals. Work when you like and wear what you like. Formalwear is admirable. A jumper that's survived three video calls and a coffee spill shows real commitment.
 
 ## Quiet's fine. So is chatty
 
-Prefer working quietly from home? Welcome. Thrive on conversation? Also welcome, just keep it to the chat channel. Nobody here has to perform enthusiasm in a crowded room to be heard.
+Prefer working quietly from home? Welcome. Thrive on conversation? Also welcome, just keep it to the chat channel. You don't have to perform enthusiasm in a crowded room to be heard.
 
-We're comfortable with big ideas online. Put us in a room together, though, and the carpet suddenly becomes fascinating.
+We're comfortable with big ideas online. Put us in a room, though, and the carpet suddenly becomes fascinating.
 
 ## Bring the idea
 
