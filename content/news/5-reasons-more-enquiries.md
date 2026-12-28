@@ -1,6 +1,6 @@
 ---
 title: 5 reasons to want more enquiries when you're already full
-date: 2026-12-14
+date: 2026-12-28
 author: 34 Scott Calder
 summary: Full order book? That's exactly when more enquiries pay off. Five reasons, backed by real figures, for UK engineering and manufacturing firms.
 image: 5-reasons-more-enquiries.webp
@@ -47,9 +47,11 @@ So the network has to exist before the overflow does. Who you'd send it to, how 
 
 ## 5. Full doesn't stay full
 
-Order books move, and sometimes fast. Make UK's Manufacturing Outlook for Q3 2026 had the output balance falling from +26 per cent to +10 per cent in a single quarter, with the total orders balance down from +18 per cent to +13 per cent. It forecasts manufacturing output growth of 1.2 per cent for 2026, slowing to 0.3 per cent in 2027.
+Order books move, and sometimes fast. In Make UK's Manufacturing Outlook, the output balance fell from +26 per cent to +10 per cent between the second and third quarters of 2026. Then in the fourth quarter it jumped back to +27 per cent, with the total orders balance up from +13 per cent to +18 per cent.
 
-Make UK's own words on the recent rise in optimism: it "should not however be mistaken for a guarantee" that things keep improving.
+The December report's forecasts, produced with Oxford Economics, went up too: manufacturing output growth of 1.6 per cent for 2026 and 0.8 per cent for 2027, up from 1.2 and 0.3 per cent.
+
+Good news. For now. A swing that size can go the other way just as quickly, and Make UK itself says "significant challenges remain".
 
 If a big customer pulls a project in March, would you rather have a list of warm enquiries, or start from cold?
 
@@ -67,3 +69,4 @@ If that sounds useful, have a look around and let us know what you think. Push b
 3. John Dawes, [The 95:5 Rule](https://johndawes.info/the-955-rule/), 23 June 2022 (his paper for the LinkedIn B2B Institute).
 4. The Manufacturer, [Subcontractor concerns: skills deficit and supply chain delays impact order book optimism](https://www.themanufacturer.com/articles/subcontractor-concerns-skills-deficit-and-supply-chain-delays-impact-order-book-optimism/), 19 June 2023 (MSC Subcon Report).
 5. Make UK, [Manufacturing Outlook 2026 Q3](https://www.makeuk.org/insights/reports/manufacturing-outlook-2026-q3), 14 September 2026.
+6. Make UK, Manufacturing Outlook 2026 Q4 ([web page](https://www.makeuk.org/insights/reports/manufacturing-outlook-2026-q4), [report PDF](https://www.makeuk.org/docs/manufacturing-outlook-q4-2026pdf-1/download)), 14 December 2026.
