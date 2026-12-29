@@ -1261,7 +1261,7 @@ if (location.hash && /^#m-/.test(location.hash)){ var id = location.hash.slice(3
   if (h) h.textContent = 'Compared with a competitor';
   if (i) i.textContent = REPORT ? 'The full report puts your site side by side with one competitor you name, across the same checks.' : 'The full report puts your site side by side with one competitor you name. Here it’s a fictional firm.';
   var open = document.querySelector('#rivals .rv.slot.open');
-  if (open) open.outerHTML = '<section class="rv pt-slot" aria-label="Competitor"><p class="rv-k">Competitor · Full report</p><p>Name one competitor when you ask for your full report and we’ll measure them on the same checks, side by side with you.</p><div class="acts"><a class="btn small gold" data-pt-mail href="mailto:jenny@34automation.co.uk?subject=Full%20report%20request">Email Jenny · £4.99</a></div></section>';
+  if (open) open.outerHTML = '<section class="rv pt-slot" aria-label="Competitor"><p class="rv-k">Competitor · Full report</p><p>Name one competitor when you ask for your full report and we’ll measure them on the same checks, side by side with you.</p><div class="acts"><a class="btn small gold" data-pt-mail href="mailto:jenny@34automation.co.uk?subject=Full%20report%20request">Email Jenny · £39.99</a></div></section>';
 })();
 /* v5 · a live report has no hand-drawn page to balloon, so that section steps aside; the footer says how the report was made */
 /* v5.2 · full report: the designer's summary takes the offer's place, and there is nothing to re-run */
