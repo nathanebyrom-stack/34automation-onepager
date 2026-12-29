@@ -19,6 +19,7 @@ Nothing on the home page changes while there are no posts.
    | `summary` | One or two sentences, up to 200 characters. Shows on the list, the home page and in Google. |
    | `image` | Optional cover picture: just the file name, e.g. `cnc-quote.webp`. See "Cover picture" below. |
    | `imageAlt` | Needed with `image`: what the picture shows, for someone who can't see it. |
+   | `cta` | Optional. `cta: false` leaves out the "Want this working for your firm?" line under the post. Every other post shows it. |
    | `draft` | Leave `draft: true` while you're writing. Delete the line to publish. |
 
 3. Write the post under the header. `## Subheading`, `**bold**`, `*italic*`, `[link text](https://…)`,
