@@ -66,6 +66,7 @@
 /* ---- 02 services: one colour per sheet ---- */
 .starlight .card .fr{border-color:var(--gold);box-shadow:0 22px 60px -26px rgba(var(--gold-rgb),.75)}
 .starlight .card .fr::after{height:4px}
+.starlight .card:hover .fr,.starlight .card:focus-visible .fr{box-shadow:0 22px 60px -26px rgba(var(--gold-rgb),.75),0 0 32px 2px rgba(var(--gold-rgb),.7)} /* the hover frame's glow, kept alongside Starlight's own drop glow */
 .starlight .card{--ac:var(--gold)} /* the S·0n tag is a Night island, so it takes the card's colour through its own variable */
 .starlight .card .n{background:var(--ac);color:#0A0B1E;border-color:transparent;font-weight:500}
 .starlight .card .h3{color:var(--gold)}
