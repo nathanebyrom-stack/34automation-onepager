@@ -8,3 +8,5 @@ compatibility_date = "2026-11-01"
 TURNSTILE_SITE_KEY = "0x4AAAAAAF7_jl1sPwHjzzTl"
 ENQUIRY_TO = "nathan@34automation.co.uk"
 ENQUIRY_FROM = "34 Automation <enquiries@34automation.co.uk>"
+# Visitor acknowledgement email: "0" = off (28 Dec 2026)
+SEND_ACK = "0"

@@ -8,6 +8,10 @@ import { join } from "node:path";
 const DIR = "content/news";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// News titles show in capitals (.h2 / .h3 are text-transform:uppercase), which turns "SMEs" into "SMES". An acronym plural
+// (two or more capitals, ending in a capital then a lower-case "s": SMEs, CNCs, PhDs) goes in a span that keeps its own case
+// (.keepcase in site.css). Only for headings: <title>, meta and JSON-LD use the plain title.
+const titleHtml = (s) => String(s).split(/(\p{L}+)/u).map((w, i) => (i % 2 && /\p{Lu}s$/u.test(w) && (w.match(/\p{Lu}/gu) || []).length > 1 ? `<span class="keepcase">${esc(w)}</span>` : esc(w))).join("");
 export const longDate = (d) => { const [y, m, day] = d.split("-"); return `${+day} ${MONTHS[+m - 1]} ${y}`; };
 
 // Front matter: simple "key: value" lines between two "---" lines.
@@ -91,7 +95,7 @@ export function md(src) {
 }
 
 const cover = (p, cls, lazy = true) => (p.image ? `<img class="${cls}" src="/news/img/${p.image}" alt="${esc(p.imageAlt)}" width="1600" height="900"${lazy ? ' loading="lazy"' : ""} decoding="async">` : "");
-const card = (p, h = "h3", rv = " rv") => `<article class="ncard${rv}${p.image ? " has-img" : ""}">${cover(p, "ncov")}<span class="lbl">${esc(longDate(p.date))} <b>·</b> ${esc(p.author)}</span><${h} class="h3"><a href="/news/${p.slug}/">${esc(p.title)}</a></${h}><p>${esc(p.summary)}</p><span class="more" aria-hidden="true">Read it</span></article>`;
+const card = (p, h = "h3", rv = " rv") => `<article class="ncard${rv}${p.image ? " has-img" : ""}">${cover(p, "ncov")}<span class="lbl">${esc(longDate(p.date))} <b>·</b> ${esc(p.author)}</span><${h} class="h3"><a href="/news/${p.slug}/">${titleHtml(p.title)}</a></${h}><p>${esc(p.summary)}</p><span class="more" aria-hidden="true">Read it</span></article>`;
 
 // Home page strip: the three newest. Nothing at all while there are no posts.
 export function homeStrip(posts) {
@@ -132,7 +136,7 @@ export function postPage(p, posts, site) {
   const body = `    <nav class="crumb" aria-label="Breadcrumb"><a href="/news/">News</a></nav>
     <article class="post">
       <span class="lbl"><time datetime="${p.date}">${esc(longDate(p.date))}</time> <b>·</b> ${esc(p.author)}</span>
-      <h1 class="h2">${esc(p.title)}</h1>
+      <h1 class="h2">${titleHtml(p.title)}</h1>
       <p class="lede">${esc(p.summary)}</p>
       ${cover(p, "pcov", false)}
       <div class="prose">
