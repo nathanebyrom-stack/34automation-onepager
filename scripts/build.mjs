@@ -27,6 +27,11 @@ if (badSocial.length) {
     process.exit(1);
   }
 }
+// privacy notice "Last updated" date: a real date like "9 December 2026", never a [DATE ON LANDING] marker on the live page
+if (!/^([1-9]|[12]\d|3[01]) (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$/.test(String(c.privacyUpdated || ""))) {
+  console.error(`\n${prod ? "✖" : "⚠"} site.config.json: privacyUpdated ("${c.privacyUpdated || ""}") must be a date like "9 December 2026".${prod ? " Production build stopped." : ""}\n`);
+  if (prod) process.exit(1);
+}
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const name = c.legalName || "⚠ COMPANY NAME MISSING";
 const addr = c.address || "⚠ ADDRESS MISSING";
