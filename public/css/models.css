@@ -31,7 +31,7 @@ html:not(.js) .m-off,.m-card.off .m-off{display:grid}
   font:500 12px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;-webkit-appearance:none;appearance:none;transition:background .25s var(--ease),color .25s var(--ease)}
 .m-dim svg{width:22px;height:12px;flex:none}
 .m-dim:hover{background:rgba(var(--gold-rgb),.24)}
-.m-dim[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink)}
+.m-dim[aria-pressed="true"]{background:var(--gold-fill);border-color:var(--gold-fill);color:var(--gold-ink)} /* the fill gold: in Day --gold is the darker one for text, and too dark under this label */
 .m-dim:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .m-hint{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel)}
 .m-close{margin-top:clamp(44px,6vw,80px);padding-top:clamp(28px,4vw,44px);border-top:1px solid var(--edge);display:grid;gap:18px;justify-items:start}

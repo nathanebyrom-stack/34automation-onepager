@@ -59,13 +59,14 @@ function chain(a,b,t0,d,c){var L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/
 function chainArc(cx,cy,r,t0,d,c){var L=6.2832*r,pos=0,n=0,s,e,m,j,t,pts;
   while(pos<L){if(n%2===0){s=pos;e=Math.min(pos+PAT[n%4],L);m=Math.max(1,Math.round((e-s)/6));pts=[];for(j=0;j<=m;j++){t=(s+(e-s)*j/m)/r;pts.push([cx+r*Math.cos(t),cy+r*Math.sin(t)]);}mk(pts,'pc',{t0:t0+d*s/L,d:d*(e-s)/L,g:'g2',c:c});}pos+=PAT[n%4];n++;}}
 
-/* ---------- the part: a four-way valve body in section, 4 drawing units to the millimetre ---------- */
-var P=[[100,-488],[168,-488],[168,-480],[240,-480],[240,-424],[170,-424]],
-    Q=[[160,-414],[160,-340],[205,-340],[205,-300],[300,-205],[340,-205],[340,-160],[414,-160]],
-    R=[[424,-170],[424,-240],[480,-240],[480,-168],[488,-168],[488,-100]],
+/* ---------- the part: a four-way valve body in section, 4 drawing units to the millimetre. Rev D, to the valve's own drawing (34A-0100): face to face 230, flange Ø165 x 18 with its
+   Ø102 x 2 raised face, 4x Ø18 on PCD 125, neck Ø80, a 45° taper to the housing, seat pockets Ø62 to 64 from the centre. js/motion.js draws this section too: change both together ---------- */
+var P=[[100,-460],[204,-460],[204,-452],[330,-452],[330,-388],[170,-388]],
+    Q=[[160,-378],[160,-345],[345,-160],[378,-160]],
+    R=[[388,-170],[388,-330],[452,-330],[452,-204],[460,-204],[460,-100]],
     QS=[[1,1,0],[1,-1,1],[-1,-1,0],[-1,1,1]],runsNE=[],loop=[],q,i,k;
 function addSegs(a){for(var n=0;n<a.length-1;n++)runsNE.push({pts:[a[n],a[n+1]]});}
-addSegs(P);runsNE.push({pts:arcPts(170,-414,10,-90,-180,5),arc:1});addSegs(Q);runsNE.push({pts:arcPts(414,-170,10,90,0,5),arc:1});addSegs(R);
+addSegs(P);runsNE.push({pts:arcPts(170,-378,10,-90,-180,5),arc:1});addSegs(Q);runsNE.push({pts:arcPts(378,-170,10,90,0,5),arc:1});addSegs(R);
 function tp(p,qq){return [CX+QS[qq][0]*p[0],CY+QS[qq][1]*p[1]];}
 for(q=0;q<4;q++){(function(q){
   var rs=runsNE.map(function(r){return {pts:r.pts.map(function(p){return tp(p,q);}),arc:r.arc};});
@@ -81,18 +82,19 @@ el('path',{d:od+'Z'},gOb);
 var total=0,acc=0;loop.forEach(function(r){r.len=plen(r.pts);total+=r.len;});
 loop.forEach(function(r){pen(r.pts,{t0:.30*acc/total,d:.30*r.len/total,over:r.arc?null:[3.5,3.5]});acc+=r.len;});
 
-// the four bores: two ruled walls each, flange face down to the ball
+// the four ports: each a bore with two ruled walls, flange face down to the seat pocket, then the pocket's own two walls, which meet its neighbours', and its bottom edge behind
 function rot(p,kk){var x=p[0],y=p[1];return kk===0?[x,y]:kk===1?[-y,x]:kk===2?[-x,-y]:[y,-x];}
 function ab(a,kk){return a.map(function(p){var r=rot(p,kk);return [CX+r[0],CY+r[1]];});}
 var wd='';
 for(k=0;k<4;k++){(function(k){
   var a0=.27+k*.035,sl=.035;
   [1,-1].forEach(function(s,n){
-    var wall=ab([[s*100,-488],[s*100,-114.5]],k);
-    wd+=dstr(wall);
-    pen(wall,{t0:a0+n*sl*.5,d:sl*.46,over:[3.5,3],es:1});
-    var c0=ab([[s*200,-496],[s*200,-416]],k);ln(gCl,c0[0][0],c0[0][1],c0[1][0],c0[1][1]);chain(c0[0],c0[1],.56+(k*2+n)*.0018,.0018); // bolt circle, each flange
+    var wall=ab([[s*100,-460],[s*100,-256]],k),pkt=ab([[s*124,-256],[s*124,-124]],k);
+    wd+=dstr(wall)+dstr(pkt);
+    pen(wall,{t0:a0+n*sl*.5,d:sl*.24,over:[3.5,3],es:1});pen(pkt,{t0:a0+n*sl*.5+sl*.24,d:sl*.16,over:[3,3],es:1});
+    var c0=ab([[s*250,-468],[s*250,-380]],k);ln(gCl,c0[0][0],c0[0][1],c0[1][0],c0[1][1]);chain(c0[0],c0[1],.56+(k*2+n)*.0018,.0018); // bolt circle, each flange
   });
+  var bot=ab([[-124,-256],[124,-256]],k);wd+=dstr(bot);pen(bot,{t0:a0+sl*.9,d:sl*.1,over:[3,3],es:1});
 })(k);}
 el('path',{d:wd},gOb);
 
@@ -100,20 +102,20 @@ el('path',{d:wd},gOb);
 el('circle',{cx:CX,cy:CY,r:152},gOb);
 circ(CX,CY,152,{t0:.40,d:.06,es:1});
 
-// view B: one flange face
+// view B: one flange face, 96 units in radius for its 82.5 mm
 var VX=1424,VY=226;
-[96,67.2,40].forEach(function(r,n){el('circle',{cx:VX,cy:VY,r:r,'class':'v2'},gOb);circ(VX,VY,r,{t0:.45+n*.014,d:.016,es:1,c:'v2'});});
-[45,135,225,315].forEach(function(a,n){var t=a*Math.PI/180,hx=VX+80*Math.cos(t),hy=VY+80*Math.sin(t);el('circle',{cx:f(hx),cy:f(hy),r:7.2,'class':'v2'},gOb);circ(hx,hy,7.2,{t0:.49+n*.0025,d:.0025,c:'v2'});});
-ln(gCl,VX-110,VY,VX+110,VY,'fk');ln(gCl,VX,VY-110,VX,VY+110,'fk');el('circle',{cx:VX,cy:VY,r:80,'class':'v2 fk'},gCl); // fk: the flange view's own centre lines are line colour, not gold. On the flange, gold is kept for its dimensions (Nathan, 15 Nov)
-chain([VX-110,VY],[VX+110,VY],.575,.008,'fk');chain([VX,VY-110],[VX,VY+110],.583,.007,'fk');chainArc(VX,VY,80,.59,.01,'v2 fk');
+[96,59.35,29.1].forEach(function(r,n){el('circle',{cx:VX,cy:VY,r:r,'class':'v2'},gOb);circ(VX,VY,r,{t0:.45+n*.014,d:.016,es:1,c:'v2'});});
+[45,135,225,315].forEach(function(a,n){var t=a*Math.PI/180,hx=VX+72.7*Math.cos(t),hy=VY+72.7*Math.sin(t);el('circle',{cx:f(hx),cy:f(hy),r:10.5,'class':'v2'},gOb);circ(hx,hy,10.5,{t0:.49+n*.0025,d:.0025,c:'v2'});});
+ln(gCl,VX-110,VY,VX+110,VY,'fk');ln(gCl,VX,VY-110,VX,VY+110,'fk');el('circle',{cx:VX,cy:VY,r:72.7,'class':'v2 fk'},gCl); // fk: the flange view's own centre lines are line colour, not gold. On the flange, gold is kept for its dimensions (Nathan, 15 Nov)
+chain([VX-110,VY],[VX+110,VY],.575,.008,'fk');chain([VX,VY-110],[VX,VY+110],.583,.007,'fk');chainArc(VX,VY,72.7,.59,.01,'v2 fk');
 
 // centre lines and the gold centre mark
-ln(gCl,X(-522),CY,X(522),CY);ln(gCl,CX,Y(-522),CX,Y(522));
-chain([X(-522),CY],[X(522),CY],.50,.03);chain([CX,Y(-522)],[CX,Y(522)],.53,.03);
+ln(gCl,X(-494),CY,X(494),CY);ln(gCl,CX,Y(-494),CX,Y(494));
+chain([X(-494),CY],[X(494),CY],.50,.03);chain([CX,Y(-494)],[CX,Y(494)],.53,.03);
 ln(gCl,CX-16,CY,CX+16,CY,'cm');ln(gCl,CX,CY-16,CX,CY+16,'cm');
 
 // hatching: one family of lines across all four wall sections (one part, one direction)
-var polyNE=[[100,-488],[168,-488],[168,-480],[240,-480],[240,-424],[160,-424],[160,-340],[205,-340],[205,-300],[300,-205],[340,-205],[340,-160],[424,-160],[424,-240],[480,-240],[480,-168],[488,-168],[488,-100],[114.5,-100],[100,-114.5]];
+var polyNE=[[100,-460],[204,-460],[204,-452],[330,-452],[330,-388],[160,-388],[160,-345],[345,-160],[388,-160],[388,-330],[452,-330],[452,-204],[460,-204],[460,-100],[256,-100],[256,-124],[124,-124],[124,-256],[100,-256]];
 function hatchSegs(poly){var segs=[],step=20*Math.SQRT2,OFF=7.37,cs=poly.map(function(p){return p[0]+p[1];}),c0=Math.min.apply(null,cs),c1=Math.max.apply(null,cs),c,n,a,b,sa,sb,t,xs,j;
   for(c=Math.ceil((c0-OFF)/step)*step+OFF;c<c1;c+=step){xs=[];
     for(n=0;n<poly.length;n++){a=poly[n];b=poly[(n+1)%poly.length];sa=a[0]+a[1]-c;sb=b[0]+b[1]-c;if((sa>0)!==(sb>0)){t=sa/(sa-sb);xs.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}
@@ -133,32 +135,32 @@ el('path',{d:hd},gHt);
 function dln(x1,y1,x2,y2){var it={pts:[[x1,y1],[x2,y2]]};it.e=ln(gDm,x1,y1,x2,y2);dl.push(it);return it;}
 function drect(x,y,w,h){el('rect',{x:x,y:y,width:w,height:h},gDm);dl.push({pts:[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]]});}
 // bore
-dln(X(-100),Y(-494),X(-100),Y(-548));dln(X(100),Y(-494),X(100),Y(-548));dln(X(-100),Y(-540),X(200),Y(-540));ah(gDm,X(-100),Y(-540),180);ah(gDm,X(100),Y(-540),0);
-tx(gDm,X(152),Y(-546),'Ø50 H7',{a:'middle'});
+dln(X(-100),Y(-466),X(-100),Y(-524));dln(X(100),Y(-466),X(100),Y(-524));dln(X(-100),Y(-516),X(200),Y(-516));ah(gDm,X(-100),Y(-516),180);ah(gDm,X(100),Y(-516),0);
+tx(gDm,X(152),Y(-522),'Ø50 H7',{a:'middle'});
 // face to face, with parallelism to datum A
-dln(X(-488),Y(-246),X(-488),Y(-608));dln(X(488),Y(-246),X(488),Y(-608));dln(X(-488),Y(-600),X(488),Y(-600));ah(gDm,X(-488),Y(-600),180);ah(gDm,X(488),Y(-600),0);
-tx(gDm,X(254),Y(-606),'244 ±0.1',{a:'middle'});
+dln(X(-460),Y(-210),X(-460),Y(-608));dln(X(460),Y(-210),X(460),Y(-608));dln(X(-460),Y(-600),X(460),Y(-600));ah(gDm,X(-460),Y(-600),180);ah(gDm,X(460),Y(-600),0);
+tx(gDm,X(254),Y(-606),'230 ±2',{a:'middle'});
 drect(X(210),Y(-594),88,20);dln(X(232),Y(-594),X(232),Y(-574));dln(X(276),Y(-594),X(276),Y(-574));
 dln(X(216),Y(-578),X(221),Y(-590));dln(X(222),Y(-578),X(227),Y(-590));
-tx(gDm,X(254),Y(-580),'0.02',{a:'middle'});tx(gDm,X(287),Y(-580),'A',{a:'middle'});
-// flange diameter
-dln(X(494),Y(-240),X(548),Y(-240));dln(X(494),Y(240),X(548),Y(240));dln(X(540),Y(-240),X(540),Y(240));ah(gDm,X(540),Y(-240),-90);ah(gDm,X(540),Y(240),90);
-tx(gDm,X(534),Y(-120),'Ø120',{a:'middle',r:-90});
-// flange thickness
-dln(X(-246),Y(-480),X(-298),Y(-480));dln(X(-246),Y(-424),X(-298),Y(-424));dln(X(-290),Y(-524),X(-290),Y(-380));ah(gDm,X(-290),Y(-480),90);ah(gDm,X(-290),Y(-424),-90);
-tx(gDm,X(-296),Y(-452),'14',{a:'middle',r:-90});
-// hub shoulder angle
-dln(X(211),Y(-300),X(286),Y(-300));el('path',{d:'M'+X(263)+' '+Y(-300)+'A58 58 0 0 1 '+f(X(246.01))+' '+f(Y(-258.99))},gDm);dl.push({pts:arcPts(X(205),Y(-300),58,0,45,8)});tx(gDm,X(272),Y(-268),'45°');
+tx(gDm,X(254),Y(-580),'0.1',{a:'middle'});tx(gDm,X(287),Y(-580),'A',{a:'middle'});
+// flange diameter: kept close in, clear of the flange view's label
+dln(X(458),Y(-330),X(500),Y(-330));dln(X(458),Y(330),X(500),Y(330));dln(X(492),Y(-330),X(492),Y(330));ah(gDm,X(492),Y(-330),-90);ah(gDm,X(492),Y(330),90);
+tx(gDm,X(486),Y(-120),'Ø165',{a:'middle',r:-90});
+// flange thickness, raised face included
+dln(X(-210),Y(-460),X(-388),Y(-460));dln(X(-336),Y(-388),X(-388),Y(-388));dln(X(-380),Y(-504),X(-380),Y(-344));ah(gDm,X(-380),Y(-460),90);ah(gDm,X(-380),Y(-388),-90);
+tx(gDm,X(-386),Y(-424),'18',{a:'middle',r:-90});
+// hub taper angle
+dln(X(166),Y(-345),X(241),Y(-345));el('path',{d:'M'+X(218)+' '+Y(-345)+'A58 58 0 0 1 '+f(X(201.01))+' '+f(Y(-303.99))},gDm);dl.push({pts:arcPts(X(160),Y(-345),58,0,45,8)});tx(gDm,X(226),Y(-314),'45°');
 // ball
-dln(X(52),Y(-142.8),X(268),Y(-452));dln(X(268),Y(-452),X(284),Y(-452));ah(gDm,X(52),Y(-142.8),124.9);tx(gDm,X(290),Y(-448),'SØ76');
-// surface finish on the top face
-el('path',{d:'M'+X(-167)+' '+Y(-500)+'L'+X(-160)+' '+Y(-488)+'L'+X(-146)+' '+Y(-512)+'H'+X(-108)},gDm);dl.push({pts:[[X(-167),Y(-500)],[X(-160),Y(-488)],[X(-146),Y(-512)],[X(-108),Y(-512)]]});tx(gDm,X(-145),Y(-516),'Ra 1.6');
+dln(X(109),Y(-106),X(286),Y(-278));dln(X(286),Y(-278),X(300),Y(-278));ah(gDm,X(109),Y(-106),135.8);tx(gDm,X(306),Y(-274),'SØ76');
+// surface finish on the top face, a gasket face
+el('path',{d:'M'+X(-167)+' '+Y(-472)+'L'+X(-160)+' '+Y(-460)+'L'+X(-146)+' '+Y(-484)+'H'+X(-108)},gDm);dl.push({pts:[[X(-167),Y(-472)],[X(-160),Y(-460)],[X(-146),Y(-484)],[X(-108),Y(-484)]]});tx(gDm,X(-145),Y(-488),'Ra 6.3');
 // datum A on the left face
-(function(){var d='M'+X(-488)+' '+Y(-157)+'L'+X(-488)+' '+Y(-143)+'L'+X(-501)+' '+Y(-150)+'Z';el('path',{d:d,'class':'ar'},gDm);dl.push({fill:d});})();dln(X(-501),Y(-150),X(-514),Y(-150));drect(X(-538),Y(-162),24,24);tx(gDm,X(-526),Y(-145.5),'A',{a:'middle'});
+(function(){var d='M'+X(-460)+' '+Y(-157)+'L'+X(-460)+' '+Y(-143)+'L'+X(-473)+' '+Y(-150)+'Z';el('path',{d:d,'class':'ar'},gDm);dl.push({fill:d});})();dln(X(-473),Y(-150),X(-486),Y(-150));drect(X(-510),Y(-162),24,24);tx(gDm,X(-498),Y(-145.5),'A',{a:'middle'});
 // flange face view notes
 tx(gDm,VX,372,'FLANGE FACE',{a:'middle',c:'flt'});var lab3=tx(gDm,VX,387,'TYP 4 POSNS',{a:'middle',c:'sm flt'}); // the view's dimensions are not printed here: they are drawn in gold on the turning part itself (further down)
 // section title
-tx(gDm,X(330),Y(400),'SECTION A–A');dln(X(330),Y(406),X(424),Y(406));tx(gDm,X(330),Y(420),'SCALE 1:1',{c:'sm'});
+tx(gDm,X(372),Y(400),'SECTION A–A');dln(X(372),Y(406),X(466),Y(406));tx(gDm,X(372),Y(420),'SCALE 1:1',{c:'sm'});
 // general notes
 var gNotes=el('g',{},gDm); // in a group of their own: they are left out when the sheet has no room for them (layout, further down)
 ['NOTES','1. DIMENSIONS IN MM','2. TOL. ISO 2768-mK','3. BREAK EDGES 0.2–0.5','4. TEST 24 BAR, 10 MIN'].forEach(function(s,n){tx(gNotes,1368,600+n*18+(n?2:0),s,n?{}:{c:'sm'});});
@@ -187,21 +189,21 @@ function border(I,O,k){ // (not "frame": that name is the flange's animation fra
     for(i=0;i<rows;i++){L=String.fromCharCode(64+rows-i);tx(gFr,O+band/2,y0+(i+.5)*rh+3*u,L,{a:'middle',c:'sm'});tx(gFr,Wu-O-band/2,y0+(i+.5)*rh+3*u,L,{a:'middle',c:'sm'});}
   }
   // revisions, top right. Left out where the part's own dimensions are: on a narrow sheet, and wherever the table would come within 14px of the extension line
-  // at the part's right-hand face (1288 units across), as it does between about 1300 and 1390px wide
+  // at the part's right-hand face (1260 units across), as it does between about 1300 and 1390px wide
   var rr=21*u,rx=x1-227*u,ry=y0;
-  if(!narrow&&rx>=DX+1288+14*u){
+  if(!narrow&&rx>=DX+1260+14*u){
     fln(rx,ry,rx,ry+2*rr);fln(rx,ry+2*rr,x1,ry+2*rr);fln(rx,ry+rr,x1,ry+rr);fln(rx+34*u,ry,rx+34*u,ry+2*rr);fln(rx+161*u,ry,rx+161*u,ry+2*rr);
     tx(gFr,rx+17*u,ry+14*u,'REV',{a:'middle',c:'sm'});tx(gFr,rx+41.5*u,ry+14*u,'DESCRIPTION',{c:'sm'});tx(gFr,rx+168*u,ry+14*u,'DATE',{c:'sm'});
-    tx(gFr,rx+17*u,ry+35.5*u,'C',{a:'middle'});tx(gFr,rx+41.5*u,ry+35.5*u,'BORE WAS H8');tx(gFr,rx+168*u,ry+35.5*u,'11.26');}
+    tx(gFr,rx+17*u,ry+35.5*u,'D',{a:'middle'});tx(gFr,rx+41.5*u,ry+35.5*u,'FLANGES TO PN16');tx(gFr,rx+168*u,ry+35.5*u,'12.26');}
   // title block, bottom right, under the cards: three rows, or two on a narrow sheet
   var R=38*u,tx0=x1-(narrow?300:416)*u,ty0=y1-(narrow?2:3)*R;
   function cell(x,r,lab,val){tx(gFr,tx0+(x+6.5)*u,ty0+r*R+11.5*u,lab,{c:'sm'});if(val)tx(gFr,tx0+(x+6.5)*u,ty0+r*R+29.5*u,val);}
   function up(x,r0,r1){fln(tx0+x*u,ty0+r0*R,tx0+x*u,ty0+r1*R);}
   fln(tx0,ty0,x1,ty0);fln(tx0,ty0,tx0,y1);fln(tx0,ty0+R,x1,ty0+R);
   if(narrow){up(232,0,1);up(116,1,2);up(232,1,2);
-    cell(0,0,'TITLE','4-WAY VALVE BODY · DN50');cell(232,0,'REV','C');cell(0,1,'DRG NO','34A-0107');cell(116,1,'MATERIAL','316L');cell(232,1,'SIZE','A2');}
+    cell(0,0,'TITLE','4-WAY VALVE BODY · DN50');cell(232,0,'REV','D');cell(0,1,'DRG NO','34A-0107');cell(116,1,'MATERIAL','316L');cell(232,1,'SIZE','A2');}
   else{fln(tx0,ty0+2*R,x1,ty0+2*R);up(350,0,3);up(217,0,1);up(151,1,3);up(284,1,3);
-    cell(0,0,'TITLE','4-WAY VALVE BODY · DN50');cell(217,0,'DRG NO','34A-0107');cell(350,0,'REV','C');
+    cell(0,0,'TITLE','4-WAY VALVE BODY · DN50');cell(217,0,'DRG NO','34A-0107');cell(350,0,'REV','D');
     cell(0,1,'MATERIAL','316L · 1.4404');cell(151,1,'FINISH','Ra 3.2 U.O.S.');cell(284,1,'SCALE','1:1');cell(350,1,'SHEET','1 / 1');
     cell(0,2,'DRAWN','34 AUTOMATION');cell(151,2,'TOLERANCE','ISO 2768-mK');cell(350,2,'SIZE','A2');
     var sx=tx0+295*u,sy=ty0+2*R+19*u; // first-angle projection symbol
@@ -218,8 +220,8 @@ function border(I,O,k){ // (not "frame": that name is the flange's animation fra
 
 /* ---------- the flange view in 3D: the same circles, turned in space. A circle seen at an angle is an ellipse, so the whole part is ellipses;
    each face is filled with the paper colour and drawn back to front, so nearer parts hide the lines behind (a hidden-line drawing, not a wireframe).
-   4/10 of the main view's scale: flange, raised face, bore, a stub of the neck behind, four bolt holes on the pitch circle ---------- */
-var RO=96,RF=67.2,RB=40,RN=64,RP=80,RH=7.2,ZF=3.2,Z0=0,ZB=-22.4,ZN=-80.4,ZP=-30;
+   1.1636 drawing units to the millimetre: flange, raised face, bore, the neck behind (cut where the taper starts), four bolt holes on the pitch circle ---------- */
+var RO=96,RF=59.35,RB=29.09,RN=46.55,RP=72.73,RH=10.47,ZF=2.33,Z0=0,ZB=-18.62,ZN=-31.13,ZP=-14.4;
 var g3=el('g',{'class':'g3d'},gPart),defs=el('defs',{},gPart);
 function cyl(r,za,zb){var g=el('g',{},g3);return {g:g,r:r,za:za,zb:zb,far:el('ellipse',{'class':'sf'},g),qd:el('path',{'class':'qd'},g),s1:el('line',{'class':'sl'},g),s2:el('line',{'class':'sl'},g),near:el('ellipse',{'class':'sf'},g)};}
 var cN=cyl(RN,ZN,ZB),cF=cyl(RO,ZB,Z0),cR=cyl(RF,Z0,ZF),pcd=el('ellipse',{'class':'pc3'},cF.g);
@@ -229,7 +231,7 @@ var holes=[45,135,225,315].map(function(a,n){var h=thru(cF.g,'hc'+n),t=a*Math.PI
 var gB=el('g',{},g3),bore=thru(gB,'hcb'),lastSide=0;
 /* the flange's dimensions, in 34 gold (Nathan, 15 Nov). Each belongs to a side of the part and shows only while that side faces the reader: the face (bore, bolt holes),
    the edge (outside diameter, thickness) and the back (the neck). The lines are laid out in the part's own planes, so they turn with it; the figures stay upright.
-   A circle turned in space keeps one true-length axis, the long axis of its ellipse, so the diameters are measured across that. 1.6 drawing units to the millimetre here */
+   A circle turned in space keeps one true-length axis, the long axis of its ellipse, so the diameters are measured across that. */
 var gDim=el('g',{},gPart),HX=VX-68,HY=VY-106; // HX,HY: where the bolt-hole note sits, above and left of the part
 function dgrp(){return el('g',{'class':'dg'},gDim);}
 function dline(g){return el('line',{},g);}
@@ -244,8 +246,8 @@ function dia(D,a,b,ux,uy,d){ // a diameter across the silhouette: extension line
   var p=[a[0]+ux*d,a[1]+uy*d],q=[b[0]+ux*d,b[1]+uy*d],L=Math.hypot(p[0]-q[0],p[1]-q[1])||1,ex=(p[0]-q[0])/L,ey=(p[1]-q[1])/L;
   setL(D.x1,[a[0]+ux*5,a[1]+uy*5],[p[0]+ux*4,p[1]+uy*4]);setL(D.x2,[b[0]+ux*5,b[1]+uy*5],[q[0]+ux*4,q[1]+uy*4]);setL(D.l,p,q);
   setA(D.a1,p,ex,ey);setA(D.a2,q,-ex,-ey);setT(D.t,(p[0]+q[0])/2+ux*12,(p[1]+q[1])/2+uy*12);}
-var gDF=dgrp(),gDE=dgrp(),gDB=dgrp(),dOD=ddim(gDE,'Ø120'),dBo={l:dline(gDF),a1:dhead(gDF),a2:dhead(gDF),t:dtext(gDF,'Ø50')},dHl={l:dline(gDF),a:dhead(gDF)},dTh=ddim(gDE,'14'),dNk=ddim(gDB,'Ø80');
-setL(dline(gDF),[HX,HY],[HX-8,HY]);setT(dtext(gDF,'4× Ø9','end'),HX-11,HY);setT(dtext(gDF,'PCD 100','end'),HX-11,HY+12);
+var gDF=dgrp(),gDE=dgrp(),gDB=dgrp(),dOD=ddim(gDE,'Ø165'),dBo={l:dline(gDF),a1:dhead(gDF),a2:dhead(gDF),t:dtext(gDF,'Ø50')},dHl={l:dline(gDF),a:dhead(gDF)},dTh=ddim(gDE,'18'),dNk=ddim(gDB,'Ø80');
+setL(dline(gDF),[HX,HY],[HX-8,HY]);setT(dtext(gDF,'4× Ø18','end'),HX-11,HY);var tPC=dtext(gDF,'PCD 125','end');setT(tPC,HX-11,HY+12); // its second line is set again in layout(), by the scale
 function setE(e,cx,cy,rx,ry,th){e.setAttribute('cx',f(cx));e.setAttribute('cy',f(cy));e.setAttribute('rx',f(Math.max(rx,.02)));e.setAttribute('ry',f(ry));e.setAttribute('transform','rotate('+f(th)+' '+f(cx)+' '+f(cy)+')');}
 function render(ps,ph){ // ps: turn about the upright axis, ph: tilt
   var sp=Math.sin(ps),cp=Math.cos(ps),sh=Math.sin(ph),ch=Math.cos(ph),ax=sp,ay=-cp*sh,az=cp*ch,len=Math.hypot(ax,ay),kk=Math.abs(az),th=Math.atan2(ay,ax)*180/Math.PI,nx=len>1e-4?-ay/len:0,ny=len>1e-4?ax/len:0,front=az>=0,side=front?1:-1;
@@ -262,11 +264,11 @@ function render(ps,ph){ // ps: turn about the upright axis, ph: tilt
   // the dimensions: which side is showing, then each laid out afresh. (ux,uy) is the way the part's axis points on screen, towards its face; (nx,ny) is square to that, along the long axis of every ellipse
   var ux=len>1e-4?ax/len:0,uy=len>1e-4?ay/len:1,c,a,b,s,hz,H,hl,hv,P1,P2;
   show(gDF,az>.42);show(gDE,kk<.5);show(gDB,az<-.42);
-  c=on(Z0);dia(dOD,[c[0]+RO*nx,c[1]+RO*ny],[c[0]-RO*nx,c[1]-RO*ny],ux,uy,RO*kk+12); // Ø120: shown with the edge. Across the rim, set off beside it on the face's side, where it stays inside the sheet's border at every angle
+  c=on(Z0);dia(dOD,[c[0]+RO*nx,c[1]+RO*ny],[c[0]-RO*nx,c[1]-RO*ny],ux,uy,RO*kk+12); // Ø165: shown with the edge. Across the rim, set off beside it on the face's side, where it stays inside the sheet's border at every angle
   c=on(ZF);a=[c[0]+RB*nx,c[1]+RB*ny];b=[c[0]-RB*nx,c[1]-RB*ny];setL(dBo.l,a,b);setA(dBo.a1,a,nx,ny);setA(dBo.a2,b,-nx,-ny);setT(dBo.t,c[0]-ux*11,c[1]-uy*11); // Ø50: across the mouth of the bore
   hz=Z0-ZP;H=[VX+holes[2].x*cp+hz*sp,VY+holes[2].y*ch-(-holes[2].x*sp+hz*cp)*sh];hl=Math.hypot(HX-H[0],HY-H[1])||1;hv=[(HX-H[0])/hl,(HY-H[1])/hl];
-  a=[H[0]+hv[0]*RH,H[1]+hv[1]*RH];setL(dHl.l,a,[HX,HY]);setA(dHl.a,a,-hv[0],-hv[1]); // 4× Ø9 on PCD 100: a leader that follows the upper left bolt hole
-  s=ny<0?-1:1;a=on(ZB);b=on(Z0);P1=[a[0]+s*nx*(RO+18),a[1]+s*ny*(RO+18)];P2=[b[0]+s*nx*(RO+18),b[1]+s*ny*(RO+18)]; // 14: the rim's thickness, under the part; it is narrow, so the arrows come from outside
+  a=[H[0]+hv[0]*RH,H[1]+hv[1]*RH];setL(dHl.l,a,[HX,HY]);setA(dHl.a,a,-hv[0],-hv[1]); // 4× Ø18 on PCD 125: a leader that follows the upper left bolt hole
+  s=ny<0?-1:1;a=on(ZB);b=on(ZF);P1=[a[0]+s*nx*(RO+18),a[1]+s*ny*(RO+18)];P2=[b[0]+s*nx*(RO+18),b[1]+s*ny*(RO+18)]; // 18: the flange's thickness with its raised face, under the part; it is narrow, so the arrows come from outside
   setL(dTh.x1,[a[0]+s*nx*(RO+4),a[1]+s*ny*(RO+4)],[a[0]+s*nx*(RO+24),a[1]+s*ny*(RO+24)]);setL(dTh.x2,[b[0]+s*nx*(RO+4),b[1]+s*ny*(RO+4)],[b[0]+s*nx*(RO+24),b[1]+s*ny*(RO+24)]);
   setL(dTh.l,[P1[0]-ux*12,P1[1]-uy*12],[P2[0]+ux*12,P2[1]+uy*12]);setA(dTh.a1,P1,ux,uy);setA(dTh.a2,P2,-ux,-uy);setT(dTh.t,P2[0]+ux*24,P2[1]+uy*24);
   c=on(ZN);dia(dNk,[c[0]+RN*nx,c[1]+RN*ny],[c[0]-RN*nx,c[1]-RN*ny],-ux,-uy,Math.max(RN*kk,RO*kk-(ZB-ZN)*len)+9);} // Ø80: across the end of the neck, set off beyond the rim on the reader's side
@@ -301,7 +303,7 @@ if('IntersectionObserver' in window){vis=false;new IntersectionObserver(function
 /* ---------- fitting it to the page. The svg is exactly the page's sheet, so its frame wraps "Imagine you never missed a call" and all of 01, cards included.
    The part is drawn as large as the width allows: from 960px up the whole drawing fits across; narrower than that (a phone, an upright tablet) it is drawn as for
    an 1100px sheet, so its middle shows at a readable size and its sides crop (smaller than that and its lettering, which keeps its size, runs together).
-   But never larger than leaves its lowest line (the centre line's end, 1222 units down) above the cards: nothing of the part runs behind them.
+   But never larger than leaves its lowest line (the centre line's end, 1194 units down) above the cards: nothing of the part runs behind them.
    The flange view and the notes are shown only where they sit wholly inside the frame, never cut by it. The frame's inset follows the page's side gutter
    (the narrower one), so the cards sit inside it at every width. Hairlines stay constant (--u: drawing units per screen pixel),
    and the grab handle sits over the flange, above the page's bands ---------- */
@@ -309,11 +311,12 @@ var cards=sheet.querySelector('.offer .cols'),K1=0,lay=0,flOn=true;
 function layout(){lay=0;
   var r=sheet.getBoundingClientRect();if(!(r.width>0&&r.height>0))return;
   var kMax=(r.width>=960?r.width:1100)/1600,k=kMax,gut=56*kMax,c;
-  if(cards){c=cards.getBoundingClientRect();k=Math.min(kMax,Math.max((c.top-r.top-22)/1222,.3));gut=Math.min(c.left-r.left,r.right-c.right);}
+  if(cards){c=cards.getBoundingClientRect();k=Math.min(kMax,Math.max((c.top-r.top-22)/1194,.3));gut=Math.min(c.left-r.left,r.right-c.right);}
   var wu=r.width/k,hu=r.height/k,inP=Math.min(56*k,Math.max(8,gut-14)),outP=inP-Math.min(26*k,Math.max(inP-3,0));
   if(k===K1&&Math.abs(wu-Wu)<.5&&Math.abs(hu-Hu)<.5)return; // nothing has changed
   K1=k;Wu=wu;Hu=hu;DX=(Wu-1600)/2;
   var dx=DX,R=112*k,gx=k*(VX+dx),gy=k*VY;
+  setT(tPC,HX-11,HY+Math.max(12,12.5/k)); // the lettering keeps its size on screen, so its lines need more of the drawing's units between them as it shrinks
   svg.setAttribute('viewBox','0 0 '+f(Wu)+' '+f(Hu));svg.style.setProperty('--u',(1/k).toFixed(4));
   gPart.setAttribute('transform','translate('+f(dx)+' 0)');
   border(inP/k,outP/k,k);
