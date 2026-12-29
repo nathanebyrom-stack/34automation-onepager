@@ -1575,7 +1575,7 @@ if (!REPORT && !HC_SAMPLE){
       var x = ch[k] || {}, c = rep.checks[k] || (rep.checks[k] = {});
       if (typeof x.score === 'number' && isFinite(x.score)) { c.score = Math.max(0, Math.min(10, Math.round(x.score * 10) / 10)); c.basis = 'designer'; }
       if (x.found) c.flaw = String(x.found);
-      c.note = x.note ? 'Review note: ' + x.note : (c.basis === 'designer' ? 'Checked in the full report.' : c.note);
+      c.note = x.note ? 'Review note: ' + x.note : (c.basis === 'designer' ? 'Scored in the full report.' : c.note);
     });
     var cr = d.competitor_report, o = d.order || {};
     rep.full = { summary: rv.summary || '', priorities: (rv.priorities || []).filter(Boolean), competitorNote: rv.competitor_note || '', delivered_at: o.delivered_at,
