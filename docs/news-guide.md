@@ -15,7 +15,7 @@ Nothing on the home page changes while there are no posts.
    |---|---|
    | `title` | The headline. Up to 110 characters. Also the title Google shows. |
    | `date` | Publish date, `YYYY-MM-DD`. The newest date shows first. |
-   | `author` | Who wrote it, e.g. `Scott`. |
+   | `author` | Who wrote it, e.g. `34 Scott Calder`. |
    | `summary` | One or two sentences, up to 200 characters. Shows on the list, the home page and in Google. |
    | `image` | Optional cover picture: just the file name, e.g. `cnc-quote.webp`. See "Cover picture" below. |
    | `imageAlt` | Needed with `image`: what the picture shows, for someone who can't see it. |
