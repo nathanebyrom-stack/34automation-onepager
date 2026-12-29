@@ -160,7 +160,7 @@ var COPY = {
   v5SpecTag:     "Automatic health check",
   v5FixNone:     "Nothing to fix here.",
   v5FixNM:       "Nothing to plan until it’s been checked.",
-  v5FixPro:      "A marketing specialist scores this in the full report.",
+  v5FixPro:      "The full report scores this.",
   v5WordPro:     "Full report only",
   v5CostNone:    "No cost. This check passes.",
   v5CostNM:      "No figure yet.",
@@ -177,7 +177,7 @@ if (REPORT){
   COPY.prototype = COPY.v5Auto;
   if (FULL){
     COPY.specTag = 'Full report';
-    COPY.fictional = 'Reviewed by a 34 Automation marketing specialist' + (FULL.delivered_at ? ' · ' + hcWhen(FULL.delivered_at) : '');
+    COPY.fictional = 'Reviewed with AI tools by 34 Automation' + (FULL.delivered_at ? ' · ' + hcWhen(FULL.delivered_at) : '');
     COPY.prototype = 'Full report';
   }
 }
@@ -196,7 +196,7 @@ var CATS = [
 var CAT_HEX = ['#FF6B4A','#FF9F1C','#F5C200','#6CC04A','#14B3A6','#3B8BEB','#8B5CF6','#7CD4F5','#C2E812'];   /* backdrop B still cycles the first 8 */
 /* "finding" lines kept as data (unused on cards since steer 9); "flaw" text shows under the Found heading (v4.6). */
 var M = [
- {id:'hero-photo', cat:'first', name:'Hero photo', raw:5.0, flaw:'Main image 1,280 × 549 px: soft on desktop screens', fix:'A half-day professional shoot of your real parts and shop floor', finding:'The largest version of your main home-page image is 1,280 px wide, so it looks soft on most desktop screens.', lockNote:'Scored on resolution only. Sharpness, lighting and whether it shows your real work are judged by a marketing specialist in the full report.', b:[700,252], t:[770,322]},
+ {id:'hero-photo', cat:'first', name:'Hero photo', raw:5.0, flaw:'Main image 1,280 × 549 px: soft on desktop screens', fix:'A half-day professional shoot of your real parts and shop floor', finding:'The largest version of your main home-page image is 1,280 px wide, so it looks soft on most desktop screens.', lockNote:'Scored on resolution only. Sharpness, lighting and whether it shows your real work are scored in the full report.', b:[700,252], t:[770,322]},
  {id:'headline', cat:'first', name:'Home page headline', raw:3.1, flaw:'“Welcome to our website!” headline', fix:'Rewrite the home page headline and intro', finding:'The headline says nothing about what Vellmoor makes, for whom, or in what batch sizes.', b:[20,256], t:[92,256]},
  {id:'offer-structure', cat:'clarity', name:'Offer structure', raw:4.8, flaw:'19 processes, no sectors or batch sizes', fix:'Restructure services into 3 core capabilities, plus sector pages (copy and page build)', finding:'Buyers have to work out from a list of 19 processes whether Vellmoor fits their part.', b:[668,150], t:[550,158]},
  {id:'spec-page', cat:'tech', name:'Spec page', raw:3.4, flaw:'No tolerances, materials or capacity', fix:'One capability and spec page an engineer can quote from (technical copy)', finding:'An engineer cannot find tolerances, materials or capacity, so cannot shortlist Vellmoor from the site.', b:[302,484], t:[206,512]},
@@ -1268,7 +1268,7 @@ if (location.hash && /^#m-/.test(location.hash)){ var id = location.hash.slice(3
 if (FULL){
   var hcPt = $('pt'), hcSum = document.createElement('section');
   hcSum.className = 'pt'; hcSum.id = 'designer';
-  hcSum.innerHTML = '<div class="wrap"><div class="pt-card"><div class="pt-copy"><p class="pt-kick">Full report · from your marketing specialist</p><h2>What we’d do first</h2>'
+  hcSum.innerHTML = '<div class="wrap"><div class="pt-card"><div class="pt-copy"><p class="pt-kick">Full report · our review</p><h2>What we’d do first</h2>'
     + (FULL.summary ? '<p class="pt-sum">' + esc(FULL.summary).replace(/\n+/g, '</p><p class="pt-sum">') + '</p>' : '')
     + (FULL.priorities.length ? '<ol class="pt-pri">' + FULL.priorities.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '')
     + '</div></div></div>';
@@ -1575,7 +1575,7 @@ if (!REPORT && !HC_SAMPLE){
       var x = ch[k] || {}, c = rep.checks[k] || (rep.checks[k] = {});
       if (typeof x.score === 'number' && isFinite(x.score)) { c.score = Math.max(0, Math.min(10, Math.round(x.score * 10) / 10)); c.basis = 'designer'; }
       if (x.found) c.flaw = String(x.found);
-      c.note = x.note ? 'Specialist’s note: ' + x.note : (c.basis === 'designer' ? 'Checked by a marketing specialist.' : c.note);
+      c.note = x.note ? 'Review note: ' + x.note : (c.basis === 'designer' ? 'Checked in the full report.' : c.note);
     });
     var cr = d.competitor_report, o = d.order || {};
     rep.full = { summary: rv.summary || '', priorities: (rv.priorities || []).filter(Boolean), competitorNote: rv.competitor_note || '', delivered_at: o.delivered_at,
@@ -1587,7 +1587,7 @@ if (!REPORT && !HC_SAMPLE){
     var h = /^#full-([0-9a-f]{48})$/.exec(location.hash || ''); return h ? h[1] : null;
   }
   var P = {                                                    /* [v5.2] */
-    loading: 'Loading your full report…', ready: 'Your full report for {d}, reviewed by a 34 Automation marketing specialist.',
+    loading: 'Loading your full report…', ready: 'Your full report for {d}, reviewed with AI tools by 34 Automation.',
     paid: 'Payment received, thank you. Your full report for {d} will be with you by email by {due}.',
     paidSoon: 'Payment received, thank you. Your full report will be with you by email within 3 working hours.',
     cancelled: 'Payment cancelled. Nothing has been charged.', missing: 'That report link isn’t valid, or the report isn’t ready yet.'
