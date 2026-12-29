@@ -348,7 +348,7 @@
         .then(function(){
           var d=document.createElement('div');d.className='enq-done';d.setAttribute('role','status');d.tabIndex=-1;
           var h=document.createElement('h3');h.className='h3';h.textContent='Got it, '+name.split(' ')[0]+'.';
-          var p=document.createElement('p');p.textContent='We’ll reply to '+email+' the same working day.';
+          var p=document.createElement('p');p.textContent='We’ll reply to '+email+' within one working day.';
           d.appendChild(h);d.appendChild(p);wrap.replaceChildren(d);d.focus({preventScroll:true}); // keep focus (and the screen reader) with the result
         })
         .catch(function(err){
