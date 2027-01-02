@@ -839,4 +839,4 @@ html:not(.film) .stage .bar .ride{display:none} /* no film, nothing to push */
 .prose table.tiers caption{position:absolute;left:-9999px}
 .prose table.tiers th,.prose table.tiers td{text-align:left;vertical-align:top;padding:10px 12px;border:1px solid var(--edge)}
 .prose table.tiers thead th{color:var(--silver);font-weight:500}
-@media (max-width:640px){.prose table.tiers,.prose table.tiers tbody,.prose table.tiers tr,.prose table.tiers td,.prose table.tiers th{display:block}.prose table.tiers thead{position:absolute;left:-9999px}.prose table.tiers tr{margin-bottom:12px}}
+@media (max-width:640px){.prose table.tiers,.prose table.tiers tbody,.prose table.tiers tr,.prose table.tiers td,.prose table.tiers th{display:block}.prose table.tiers thead{position:absolute;left:-9999px}.prose table.tiers tr{margin-bottom:12px}.prose table.tiers td:last-child::before{content:"From "}}
